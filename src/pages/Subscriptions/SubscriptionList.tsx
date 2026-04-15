@@ -32,7 +32,7 @@ export default function SubscriptionListPage() {
 
   const columns: Column<Subscription>[] = [
     {
-      header: 'User',
+      header: 'Client',
       cell: (sub) => (
         <div className="flex flex-col">
           <span className="font-medium text-gray-900">
@@ -84,16 +84,20 @@ export default function SubscriptionListPage() {
     {
       header: 'Period End',
       cell: (sub) => (
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-gray-600">
-            {new Date(sub.currentPeriodEnd).toLocaleDateString('vi-VN')}
-          </span>
+        <span className="text-sm text-gray-600">
+          {new Date(sub.currentPeriodEnd).toLocaleDateString('vi-VN')}
+        </span>
+      ),
+    },
+    {
+      header: 'Cancel At End',
+      cell: (sub) => (
+        <div className="flex justify-center">
           <input
             type="checkbox"
             checked={sub.cancelAtPeriodEnd}
             disabled
-            className="h-3 w-3 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-            title="Cancel at period end"
+            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
           />
         </div>
       ),
@@ -124,6 +128,7 @@ export default function SubscriptionListPage() {
       },
     },
   ]
+
 
 
   return (
@@ -167,7 +172,7 @@ export default function SubscriptionListPage() {
         total={total}
         onPageChange={setPage}
         onRowClick={(sub) => {
-          if (sub.userId?._id) navigate(`/dashboard/users/${sub.userId._id}`)
+          navigate(`/dashboard/subscriptions/${sub._id}`)
         }}
         emptyMessage="No subscriptions found"
       />

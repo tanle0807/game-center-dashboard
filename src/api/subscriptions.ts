@@ -68,6 +68,8 @@ export interface Subscription {
   cancelAtPeriodEnd: boolean
   canceledAt: string | null
   latestTransactionInfo?: SubscriptionTransactionInfo
+  invoices?: Invoice[]
+  planFeatures?: PlanFeature[]
   createdAt: string
   updatedAt: string
 }
@@ -164,6 +166,13 @@ export const subscriptionsApi = {
       }
     }
     return result
+  },
+
+  getSubscription: async (id: string) => {
+    const response = await axios.get<ApiResponse<Subscription>>(
+      `/dashboard/subscriptions/${id}`
+    )
+    return response.data.data
   },
 
   // Invoices

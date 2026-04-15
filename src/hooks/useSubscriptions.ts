@@ -114,3 +114,15 @@ export function useInvoices(
     },
   })
 }
+
+// Get single subscription
+export function useSubscription(id: string) {
+  return useQuery({
+    queryKey: ['subscription', id],
+    queryFn: async () => {
+      if (!id) throw new Error('No subscription ID provided')
+      return await subscriptionsApi.getSubscription(id)
+    },
+    enabled: !!id,
+  })
+}

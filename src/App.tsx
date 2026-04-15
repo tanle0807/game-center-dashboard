@@ -22,6 +22,7 @@ import EditContentPage from '@/pages/Content/EditContentPage'
 import StatisticsPage from '@/pages/Statistics/StatisticsPage'
 import PlanListPage from '@/pages/Subscriptions/PlanList'
 import SubscriptionListPage from '@/pages/Subscriptions/SubscriptionList'
+import SubscriptionDetailPage from '@/pages/Subscriptions/SubscriptionDetailPage'
 import InvoiceListPage from '@/pages/Subscriptions/InvoiceList'
 import NotificationsPage from '@/pages/Notifications/NotificationsPage'
 import AppConfigPage from '@/pages/AppConfig/AppConfigPage'
@@ -78,6 +79,7 @@ export default function App() {
             {/* Subscriptions Module Routes */}
             <Route path="subscriptions/plans" element={<PlanListPage />} />
             <Route path="subscriptions" element={<SubscriptionListPage />} />
+            <Route path="subscriptions/:id" element={<SubscriptionDetailPage />} />
             <Route path="subscriptions/invoices" element={<InvoiceListPage />} />
 
             {/* Notifications Module Routes */}
