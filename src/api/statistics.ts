@@ -31,6 +31,16 @@ export interface UserGrowthResponse {
   series: UserGrowthData[]
 }
 
+export interface RevenueGrowthData {
+  date: string
+  revenue: number
+  currency: string
+}
+
+export interface RevenueGrowthResponse {
+  series: RevenueGrowthData[]
+}
+
 export interface FlashcardStatsData {
   date: string
   created: number
@@ -81,6 +91,14 @@ export const statisticsApi = {
   getUserGrowth: async (days: -1 | 7 | 30 | 90 = 30) => {
     const response = await axios.get<ApiResponse<UserGrowthResponse>>(
       '/dashboard/statistics/user-growth',
+      { params: { days } }
+    )
+    return response.data.data
+  },
+
+  getRevenueGrowth: async (days: -1 | 7 | 30 | 90 = 30) => {
+    const response = await axios.get<ApiResponse<RevenueGrowthResponse>>(
+      '/dashboard/statistics/revenue-growth',
       { params: { days } }
     )
     return response.data.data

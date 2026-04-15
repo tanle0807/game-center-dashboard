@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   useOverview,
   useUserGrowth,
+  useRevenueGrowth,
   useFlashcardStats,
   useSubscriptionStats,
   useEngagement,
@@ -49,6 +50,7 @@ export default function StatisticsPage() {
 
   const { data: overview, isLoading: overviewLoading } = useOverview()
   const { data: userGrowth, isFetching: userGrowthFetching } = useUserGrowth(dateRange)
+  const { data: revenueGrowth, isFetching: revenueGrowthFetching } = useRevenueGrowth(dateRange)
   const { data: flashcardStats, isFetching: flashcardStatsFetching } = useFlashcardStats(dateRange)
   const { data: subscriptionStats, isLoading: subscriptionStatsLoading } = useSubscriptionStats(-1)
   const { data: engagement, isLoading: engagementLoading } = useEngagement()
@@ -343,6 +345,98 @@ export default function StatisticsPage() {
 
       {/* Main Content Grid */}
       <div className="space-y-8">
+        {/* Revenue Growth Section */}
+        <div className="space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-emerald-500" />
+              <h2 className="text-xl font-bold text-gray-800">Revenue Growth</h2>
+            </div>
+            <div className="flex items-center gap-1.5 bg-emerald-50/50 px-3 py-1 rounded-full border border-emerald-100/50">
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Financial</span>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-8 hover:shadow-xl transition-all duration-500 group relative overflow-hidden min-h-[464px]">
+            {/* Background Accent */}
+            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-emerald-50/30 rounded-full blur-3xl group-hover:bg-emerald-100/40 transition-colors duration-700" />
+
+            {revenueGrowthFetching && (
+              <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] z-10 flex items-center justify-center transition-all duration-300">
+                <div className="flex flex-col items-center gap-2">
+                  <div className="animate-spin w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full" />
+                  <p className="text-xs font-bold text-emerald-600 uppercase tracking-widest animate-pulse">Updating Revenue...</p>
+                </div>
+              </div>
+            )}
+
+            <div className="h-[400px] w-full mt-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={revenueGrowth?.series || []} margin={{ top: 20, right: 30, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="revenueBarGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#10b981" stopOpacity={1} />
+                      <stop offset="100%" stopColor="#34d399" stopOpacity={0.8} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
+                  <XAxis
+                    dataKey="date"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 600 }}
+                    dy={10}
+                    tickFormatter={(date) => {
+                      const d = new Date(date);
+                      return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+                    }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: '#94a3b8', fontSize: 11, fontWeight: 600 }}
+                  />
+                  <Tooltip
+                    cursor={{ fill: '#f8fafc', radius: 10 }}
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-white/90 backdrop-blur-md border border-gray-100 p-4 rounded-2xl shadow-2xl space-y-1">
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                            <div className="flex items-center gap-2">
+                              <p className="text-xl font-black text-gray-900">
+                                {Number(payload[0].value).toLocaleString()}
+                              </p>
+                              <p className="text-xs font-bold text-gray-500 uppercase">{payload[0].payload.currency}</p>
+                            </div>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Bar
+                    dataKey="revenue"
+                    fill="url(#revenueBarGradient)"
+                    radius={[8, 8, 4, 4]}
+                    barSize={dateRange === 7 ? 40 : dateRange === 30 ? 15 : dateRange === 90 ? 6 : 4}
+                    animationDuration={1500}
+                    animationEasing="ease-out"
+                  >
+                    {(revenueGrowth?.series || []).map((entry, index) => (
+                      <Cell
+                        key={`cell-${index}`}
+                        className="hover:opacity-80 transition-opacity cursor-pointer"
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
+
         {/* User Growth Table */}
         <div className="space-y-4">
           <div className="flex items-center justify-between px-1">

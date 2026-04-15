@@ -21,6 +21,16 @@ export function useUserGrowth(days: -1 | 7 | 30 | 90 = 30) {
   })
 }
 
+// Get revenue growth data
+export function useRevenueGrowth(days: -1 | 7 | 30 | 90 = 30) {
+  return useQuery({
+    queryKey: ['statistics', 'revenueGrowth', days],
+    queryFn: async () => {
+      return await statisticsApi.getRevenueGrowth(days)
+    },
+  })
+}
+
 // Get flashcard statistics
 export function useFlashcardStats(days: -1 | 7 | 30 | 90 = 30) {
   return useQuery({
