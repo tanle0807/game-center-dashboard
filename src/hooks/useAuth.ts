@@ -1,13 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
 import { User } from '@/types'
-import axios from '@/api/axios'
+import { authApi } from '@/api'
 
 export function useAuth() {
   const { data: user, isLoading, error } = useQuery<User>({
     queryKey: ['user'],
     queryFn: async () => {
-      const response = await axios.get('/auth/me')
-      return response.data.data
+      return await authApi.getProfile()
     },
     retry: false,
   })

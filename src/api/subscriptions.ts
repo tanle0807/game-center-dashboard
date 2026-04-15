@@ -1,0 +1,132 @@
+import axios from './axios'
+import { ApiResponse } from '@/types'
+
+export interface Plan {
+  _id: string
+  name: 'free' | 'premium'
+  displayName: string
+  price: number
+  currency: string
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
+export interface PlanFeature {
+  featureKey: 'maxCardsPerDay' | 'maxCardsLifetime' | 'maxUserSentencesPerCard' | 'maxAudioPerMonth'
+  featureValue: number
+}
+
+export interface Subscription {
+  _id: string
+  userId: string
+  planId: string
+  status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'expired'
+  currentPeriodStart: string
+  currentPeriodEnd: string
+  createdAt: string
+  updatedAt: string
+}
+
+export interface Invoice {
+  _id: string
+  subscriptionId: string
+  amount: number
+  currency: string
+  status: 'pending' | 'paid' | 'failed'
+  dueDate: string
+  createdAt: string
+}
+
+export interface CreatePlanRequest {
+  name: 'free' | 'premium'
+  displayName: string
+  price: number
+  currency: string
+  isActive: boolean
+}
+
+export interface UpdatePlanRequest {
+  displayName?: string
+  price?: number
+  currency?: string
+  isActive?: boolean
+}
+
+export const subscriptionsApi = {
+  // Plans
+  listPlans: async () => {
+    const response = await axios.get<ApiResponse<Plan[]>>(
+      '/dashboard/subscriptions/plans'
+    )
+    return response.data.data
+  },
+
+  createPlan: async (data: CreatePlanRequest) => {
+    const response = await axios.post<ApiResponse<Plan>>(
+      '/dashboard/subscriptions/plans',
+      data
+    )
+    return response.data.data
+  },
+
+  updatePlan: async (planId: string, data: UpdatePlanRequest) => {
+    const response = await axios.patch<ApiResponse<Plan>>(
+      `/dashboard/subscriptions/plans/${planId}`,
+      data
+    )
+    return response.data.data
+  },
+
+  deletePlan: async (planId: string) => {
+    await axios.delete(`/dashboard/subscriptions/plans/${planId}`)
+  },
+
+  getPlanFeatures: async (planId: string) => {
+    const response = await axios.get<ApiResponse<PlanFeature[]>>(
+      `/dashboard/subscriptions/plans/${planId}/features`
+    )
+    return response.data.data
+  },
+
+  upsertPlanFeatures: async (planId: string, features: PlanFeature[]) => {
+    const response = await axios.put<ApiResponse<PlanFeature[]>>(
+      `/dashboard/subscriptions/plans/${planId}/features`,
+      { features }
+    )
+    return response.data.data
+  },
+
+  // Subscriptions
+  listSubscriptions: async (
+    page = 1,
+    limit = 20,
+    filters?: {
+      status?: Subscription['status']
+      userId?: string
+      planId?: string
+    }
+  ) => {
+    const response = await axios.get<ApiResponse<{ data: Subscription[]; total: number }>>(
+      '/dashboard/subscriptions',
+      { params: { page, limit, ...filters } }
+    )
+    return response.data.data
+  },
+
+  // Invoices
+  listInvoices: async (
+    page = 1,
+    limit = 20,
+    filters?: {
+      status?: Invoice['status']
+      subscriptionId?: string
+    }
+  ) => {
+    const response = await axios.get<ApiResponse<{ data: Invoice[]; total: number }>>(
+      '/dashboard/subscriptions/invoices',
+      { params: { page, limit, ...filters } }
+    )
+    return response.data.data
+  },
+}

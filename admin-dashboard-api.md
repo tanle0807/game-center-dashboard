@@ -10,12 +10,12 @@
 
 ## Overview
 
-The dashboard uses a **username/password → JWT** flow. A separate `ClientJwtAuthGuard` protects client (mobile app) routes and is **not used** for dashboard routes.
+The dashboard uses a **username/password → JWT** flow. Dashboard users (admin, agent, player) are created via dedicated user management endpoints, not through a registration flow.
 
 ```
-[POST /auth/login]
+[POST /dashboard/auth/login]
   └─→ LocalAuthGuard (validates username+password via bcrypt)
-      └─→ AuthService.login() generates JWT
+      └─→ AuthService.login() generates JWT + records login activity
           └─→ returns { access_token, user }
               └─→ Use Bearer token for all /dashboard/* requests
 ```
@@ -31,51 +31,24 @@ The dashboard uses a **username/password → JWT** flow. A separate `ClientJwtAu
 }
 ```
 
-Token is verified by `JwtStrategy` using `JWT_SECRET` env var. On each request, the full user object is fetched from DB and session `lastActiveAt` is touched.
+Token is verified by `JwtStrategy` using `JWT_SECRET` env var. Login activity is recorded and session `lastActiveAt` is touched on each authentication.
 
 ## Endpoints
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/auth/register` | `@Public` | Create new dashboard user (role forced to `player`) |
-| POST | `/auth/login` | `@Public` + `LocalAuthGuard` | Login with username+password |
-| GET | `/auth/me` | `JwtAuthGuard` | Get current user profile |
+| POST | `/dashboard/auth/login` | `@Public` + `LocalAuthGuard` | Login with username+password |
+| GET | `/dashboard/auth/me` | `JwtAuthGuard` | Get current user profile |
+
+**Important Notes:**
+- Dashboard auth routes follow the `/dashboard/*` structure (e.g., `POST /dashboard/auth/login`)
+- Client/mobile app routes use separate auth at `/client/auth` with OAuth support (Google, Apple)
+- Dashboard users are created via `/dashboard/users/agents` and `/dashboard/users/players` endpoints, not through an auth endpoint
+- The JWT tokens are different between dashboard and client apps and cannot be interchanged
 
 ---
 
-### POST `/auth/register`
-
-**Request Body**
-```json
-{
-  "username": "johndoe",
-  "email": "john@example.com",
-  "password": "secret123"
-}
-```
-
-**Response 201**
-```json
-{
-  "success": true,
-  "statusCode": 201,
-  "message": "User registered successfully",
-  "data": {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-    "user": {
-      "id": "6607c3e2f4a2b1c9e8d00001",
-      "username": "johndoe",
-      "email": "john@example.com",
-      "role": "player"
-    }
-  },
-  "error": null
-}
-```
-
----
-
-### POST `/auth/login`
+### POST `/dashboard/auth/login`
 
 **Request Body**
 ```json
@@ -88,74 +61,78 @@ Token is verified by `JwtStrategy` using `JWT_SECRET` env var. On each request, 
 **Response 200**
 ```json
 {
-  "success": true,
-  "statusCode": 200,
   "message": "Login successful",
   "data": {
-    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2OThjNzc0NjU0ZGU3ZWY4NGQ1NmJkYjkiLCJ1c2VybmFtZSI6ImFkbWluIiwiZW1haWwiOiJhZG1pbkBnYW1lY2VudGVyLmNvbSIsInJvbGUiOiJhZG1pbiIsImlhdCI6MTc3MDgxNDA3MiwiZXhwIjoxNzczOTY3NjcyfQ.KFyrxCNQmgIKTkZjsCvms_D7406MOCHd-z-2gcfPAOQ",
     "user": {
       "id": "6607c3e2f4a2b1c9e8d00001",
       "username": "admin",
       "email": "admin@example.com",
       "role": "admin"
     }
-  },
-  "error": null
+  }
 }
 ```
 
 **Response 401** (wrong credentials)
 ```json
 {
-  "success": false,
   "statusCode": 401,
-  "message": "Unauthorized",
-  "data": null
+  "message": "Unauthorized"
 }
 ```
 
 ---
 
-### GET `/auth/me`
+### GET `/dashboard/auth/me`
 
 **Headers**: `Authorization: Bearer <JWT>`
 
 **Response 200**
 ```json
 {
-  "success": true,
-  "statusCode": 200,
+  "message": "User profile retrieved successfully",
   "data": {
     "id": "6607c3e2f4a2b1c9e8d00001",
     "username": "admin",
     "email": "admin@example.com",
     "role": "admin",
-    "name": "Admin User",
-    "permissions": [],
-    "createdAt": "2025-01-01T00:00:00.000Z"
-  },
-  "error": null
+    "parentAgent": "6607c3e2f4a2b1c9e8d00000",
+    "createdAt": "2025-01-01T00:00:00.000Z",
+    "updatedAt": "2025-01-01T00:00:00.000Z"
+  }
+}
+```
+
+**Response 401** (unauthorized)
+```json
+{
+  "statusCode": 401,
+  "message": "Unauthorized - invalid or missing JWT token"
 }
 ```
 
 ---
 
-## Auth Guards Summary
+## Dashboard Auth Guards
 
 | Guard | Strategy | Used On |
 |-------|----------|---------|
-| `JwtAuthGuard` | `jwt` (Bearer token, dashboard user) | All `/dashboard/*` routes |
-| `ClientJwtAuthGuard` | `client-jwt` (token must have `type: 'client'`) | All `/client/*` routes |
-| `LocalAuthGuard` | `local` (username+password) | POST `/auth/login` only |
-| `CaslAbilityGuard` | CASL policy check | Per-route on dashboard controllers |
+| `LocalAuthGuard` | `local` (username+password with bcrypt validation) | `POST /dashboard/auth/login` |
+| `JwtAuthGuard` | `jwt` (Bearer token verification) | All protected `/dashboard/*` routes and `GET /auth/me` |
+| `CaslAbilityGuard` | CASL policy check | Per-route on dashboard controllers (optional enforcement) |
 
-## CASL Role Permissions
+## Role Permissions
+
+Dashboard users are assigned roles which determine their permissions:
 
 | Role | Permissions |
 |------|------------|
-| `admin` | `manage: all` — full access to everything |
-| `agent` | CRUD users in own subtree, manage Topics, read Content |
-| `player` | Read/update own profile, read Content |
+| `admin` | Full access to all dashboard resources |
+| `agent` | Manage users in own subtree, manage Topics, manage Content |
+| `player` | Read-only access to own profile and Content |
+
+Permissions are enforced via CASL ability factory combined with `@CheckPolicies()` decorators on routes.
 
 ---
 

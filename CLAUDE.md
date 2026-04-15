@@ -104,3 +104,4 @@ const { users, isLoading } = useUsers()
 - **Token management:** JWT stored in `localStorage` with key `"token"` (set on login, removed on 401)
 - **No CSS-in-JS:** Use TailwindCSS classes directly; Tailwind Merge is configured to handle class conflicts
 - **Component Library:** shadcn/ui components can be added from their React + TypeScript templates if needed
+- **Enpoint API:** Manage and use enpoints api in src/api folder
