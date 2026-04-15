@@ -50,7 +50,7 @@ export default function StatisticsPage() {
   const { data: overview, isLoading: overviewLoading } = useOverview()
   const { data: userGrowth, isFetching: userGrowthFetching } = useUserGrowth(dateRange)
   const { data: flashcardStats, isFetching: flashcardStatsFetching } = useFlashcardStats(dateRange)
-  const { data: subscriptionStats, isLoading: subscriptionStatsLoading } = useSubscriptionStats(dateRange)
+  const { data: subscriptionStats, isLoading: subscriptionStatsLoading } = useSubscriptionStats(-1)
   const { data: engagement, isLoading: engagementLoading } = useEngagement()
 
   const isInitialLoading =
@@ -71,6 +71,70 @@ export default function StatisticsPage() {
 
   return (
     <div className="p-8 space-y-12 max-w-7xl mx-auto">
+      {/* Subscription Distribution */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <Zap className="w-5 h-5 text-amber-500" />
+            <h2 className="text-xl font-bold text-gray-800">Revenue Mix</h2>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {/* Total Revenue Card */}
+          {(subscriptionStats?.revenues || []).length > 0 && (
+            <div className="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
+              <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-emerald-50/50 rounded-full blur-3xl group-hover:bg-emerald-100/50 transition-colors duration-700" />
+
+              <div className="flex justify-between items-center mb-6 relative z-10">
+                <div className="flex items-center gap-3">
+                  <div className="p-2.5 bg-emerald-50 rounded-xl">
+                    <CreditCard className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <h3 className="text-lg font-extrabold text-gray-900">Total Revenue</h3>
+                </div>
+              </div>
+
+              <div className="space-y-4 relative z-10">
+                {(subscriptionStats?.revenues || []).map((rev, idx) => {
+                  const isVnd = rev.currency.toUpperCase() === 'VND';
+                  const displayTotal = isVnd ? rev.total / 1000 : rev.total;
+                  const displayCurrency = isVnd ? 'VND' : rev.currency;
+
+                  return (
+                    <div key={idx} className="flex justify-between items-end border-b border-gray-50 last:border-0 pb-4 last:pb-0">
+                      <p className="text-4xl font-black text-gray-900 tabular-nums leading-none tracking-tight">
+                        {displayTotal.toLocaleString()}
+                      </p>
+                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">
+                        {displayCurrency}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {(subscriptionStats?.byPlan || []).map((stat: SubscriptionStatsData, idx: number) => (
+            <div key={idx} className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all group">
+              <div className="flex justify-between items-center mb-4">
+                <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-amber-600 transition-colors">{stat.planName}</h3>
+                <Badge variant={stat.planName.toLowerCase() === 'free' ? 'default' : 'success'}>Plan</Badge>
+              </div>
+              <div className="flex items-end justify-between">
+                <div className="space-y-1">
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider leading-none">Active Subs</p>
+                  <p className="text-3xl font-black text-gray-900 tabular-nums leading-none">{stat.activeCount.toLocaleString()}</p>
+                </div>
+                <div className="w-16 h-1 bg-gray-50 rounded-full overflow-hidden">
+                  <div className="h-full bg-amber-400" style={{ width: '45%' }} />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
       {/* Comprehensive Overview - Grouped View */}
       {overview && (
         <div className="space-y-12">
@@ -142,10 +206,56 @@ export default function StatisticsPage() {
                     <TrendingUp className="w-3 h-3" /> This Month
                   </p>
                 </div>
+
+                {/* Engagement Metrics */}
+                {engagement && (
+                  <>
+                    <div className="space-y-2">
+                      <p className="text-4xl font-black text-gray-900 tabular-nums">
+                        {(() => {
+                          const val = formatValue(engagement?.dau);
+                          return typeof val === 'number' ? val.toLocaleString() : String(val ?? 0);
+                        })()}
+                      </p>
+                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <CheckCircle2 className="w-3 h-3 text-emerald-500" /> DAU
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-4xl font-black text-gray-900 tabular-nums">
+                        {(() => {
+                          const val = formatValue(engagement?.mau);
+                          return typeof val === 'number' ? val.toLocaleString() : String(val ?? 0);
+                        })()}
+                      </p>
+                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <Users className="w-3 h-3 text-blue-500" /> MAU
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-4xl font-black text-gray-900 tabular-nums">
+                        {(() => {
+                          const val = formatValue(engagement?.avgFlashcardsPerUser);
+                          return typeof val === 'number' ? val.toLocaleString() : String(val ?? 0);
+                        })()}
+                      </p>
+                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <BookOpen className="w-3 h-3 text-amber-500" /> Flashcards / User
+                      </p>
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-4xl font-black text-gray-900 tabular-nums">
+                        {(engagement?.audioUsage?.reduce((acc: any, curr: any) => acc + curr.count, 0) || 0).toLocaleString()}
+                      </p>
+                      <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                        <Headphones className="w-3 h-3 text-emerald-500" /> Audio Mins
+                      </p>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
-
           {/* Flashcard Ecosystem - Grouped Card */}
           <div className="space-y-6">
             <div className="flex items-center gap-2 px-1">
@@ -421,154 +531,6 @@ export default function StatisticsPage() {
           </div>
         </div>
 
-        {/* Subscription Distribution */}
-        <div className="space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <div className="flex items-center gap-2">
-              <Zap className="w-5 h-5 text-amber-500" />
-              <h2 className="text-xl font-bold text-gray-800">Revenue Mix</h2>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {/* Total Revenue Card */}
-            {(subscriptionStats?.revenues || []).length > 0 && (
-              <div className="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
-                <div className="absolute top-0 right-0 -mr-16 -mt-16 w-48 h-48 bg-emerald-50/50 rounded-full blur-3xl group-hover:bg-emerald-100/50 transition-colors duration-700" />
-
-                <div className="flex justify-between items-center mb-6 relative z-10">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-emerald-50 rounded-xl">
-                      <CreditCard className="w-5 h-5 text-emerald-600" />
-                    </div>
-                    <h3 className="text-lg font-extrabold text-gray-900">Total Revenue</h3>
-                  </div>
-                </div>
-
-                <div className="space-y-4 relative z-10">
-                  {(subscriptionStats?.revenues || []).map((rev, idx) => {
-                    const isVnd = rev.currency.toUpperCase() === 'VND';
-                    const displayTotal = isVnd ? rev.total / 1000 : rev.total;
-                    const displayCurrency = isVnd ? 'VND' : rev.currency;
-
-                    return (
-                      <div key={idx} className="flex justify-between items-end border-b border-gray-50 last:border-0 pb-4 last:pb-0">
-                        <p className="text-4xl font-black text-gray-900 tabular-nums leading-none tracking-tight">
-                          {displayTotal.toLocaleString()}
-                        </p>
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">
-                          {displayCurrency}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {(subscriptionStats?.byPlan || []).map((stat: SubscriptionStatsData, idx: number) => (
-              <div key={idx} className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all group">
-                <div className="flex justify-between items-center mb-4">
-                  <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-amber-600 transition-colors">{stat.planName}</h3>
-                  <Badge variant={stat.planName.toLowerCase() === 'free' ? 'default' : 'success'}>Plan</Badge>
-                </div>
-                <div className="flex items-end justify-between">
-                  <div className="space-y-1">
-                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider leading-none">Active Subs</p>
-                    <p className="text-3xl font-black text-gray-900 tabular-nums leading-none">{stat.activeCount.toLocaleString()}</p>
-                  </div>
-                  <div className="w-16 h-1 bg-gray-50 rounded-full overflow-hidden">
-                    <div className="h-full bg-amber-400" style={{ width: '45%' }} />
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Engagement & Secondary Metrics */}
-      <div className="space-y-6">
-        <div className="flex items-center gap-2 px-1">
-          <Activity className="w-5 h-5 text-indigo-500" />
-          <h2 className="text-xl font-bold text-gray-800 uppercase tracking-tight">Engagement Metrics</h2>
-        </div>
-        
-        {engagement && (
-          <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col xl:flex-row gap-12 items-center">
-            <div className="flex-shrink-0 text-center xl:text-left space-y-4 xl:border-r xl:border-gray-100 xl:pr-16">
-              <div className="inline-flex p-5 rounded-3xl bg-indigo-50 text-indigo-600 mb-2">
-                <Activity className="w-8 h-8" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-1">Daily Activity</p>
-                <p className="text-7xl font-black text-gray-900 tabular-nums leading-none">
-                  {(() => {
-                    const val = formatValue(engagement?.dau);
-                    return typeof val === 'number' ? val.toLocaleString() : String(val ?? 0);
-                  })()}
-                </p>
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-3 flex items-center justify-center xl:justify-start gap-2">
-                  <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Active Users (DAU)
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-x-12 gap-y-10 flex-grow w-full">
-              <div className="space-y-2">
-                <p className="text-4xl font-black text-gray-900 tabular-nums">
-                  {(() => {
-                    const val = formatValue(engagement?.mau);
-                    return typeof val === 'number' ? val.toLocaleString() : String(val ?? 0);
-                  })()}
-                </p>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Users className="w-3 h-3 text-blue-500" /> Monthly Active (MAU)
-                </p>
-              </div>
-              <div className="space-y-2">
-                <p className="text-4xl font-black text-gray-900 tabular-nums">
-                  {(() => {
-                    const val = formatValue(engagement?.avgFlashcardsPerUser);
-                    return typeof val === 'number' ? val.toLocaleString() : String(val ?? 0);
-                  })()}
-                </p>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <BookOpen className="w-3 h-3 text-amber-500" /> Flashcards / User
-                </p>
-              </div>
-              <div className="space-y-2">
-                <p className="text-4xl font-black text-gray-900 tabular-nums">
-                  {(engagement?.audioUsage?.reduce((acc: any, curr: any) => acc + curr.count, 0) || 0).toLocaleString()}
-                </p>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <Headphones className="w-3 h-3 text-emerald-500" /> Audio Mins
-                </p>
-              </div>
-              <div className="space-y-4 col-span-2 lg:col-span-3 pt-6 border-t border-dashed border-gray-100">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
-                  <CreditCard className="w-3 h-3 text-emerald-600" /> Total Revenue
-                </p>
-                <div className="flex flex-col gap-2">
-                  {(subscriptionStats?.revenues?.length ? subscriptionStats.revenues : [{ total: 0, currency: 'USD' }]).map((rev, idx) => {
-                    const isVnd = rev.currency.toUpperCase() === 'VND';
-                    const displayTotal = isVnd ? rev.total / 1000 : rev.total;
-
-                    return (
-                      <div key={idx} className="flex items-baseline gap-2">
-                        <p className="text-4xl font-black text-emerald-600 tabular-nums">
-                          {displayTotal.toLocaleString()}
-                        </p>
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
-                          {rev.currency}
-                        </p>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
       </div>
 
     </div>
