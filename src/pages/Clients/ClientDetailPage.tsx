@@ -1,7 +1,8 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useClient, useDeleteClient, useSuspendClient, useRestoreClient } from '@/hooks/useClients'
 import { useState } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { DetailPageLayout, DetailSection, DetailField, ActionsCard } from '@/components/DetailPageLayout'
+import { Badge } from '@/components/Badge'
 
 export default function ClientDetailPage() {
   const { clientId } = useParams()
@@ -34,9 +35,7 @@ export default function ClientDetailPage() {
 
   const handleDelete = () => {
     deleteClient(undefined, {
-      onSuccess: () => {
-        navigate('/dashboard/clients')
-      },
+      onSuccess: () => navigate('/dashboard/clients'),
       onError: (err: any) => {
         setError(err.response?.data?.message || 'Failed to delete client')
         setShowDeleteConfirm(false)
@@ -46,154 +45,101 @@ export default function ClientDetailPage() {
 
   const handleSuspend = () => {
     suspendClient(undefined, {
-      onError: (err: any) => {
-        setError(err.response?.data?.message || 'Failed to suspend client')
-      },
+      onError: (err: any) => setError(err.response?.data?.message || 'Failed to suspend client'),
     })
   }
 
   const handleRestore = () => {
     restoreClient(undefined, {
-      onError: (err: any) => {
-        setError(err.response?.data?.message || 'Failed to restore client')
-      },
+      onError: (err: any) => setError(err.response?.data?.message || 'Failed to restore client'),
     })
   }
 
+  const statusVariant =
+    client.status === 'active' ? 'success' : client.status === 'suspended' ? 'error' : 'default'
+
   return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate('/dashboard/clients')}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            title="Back to list"
+    <>
+      <DetailPageLayout
+        title="Client Details"
+        backTo="/dashboard/clients"
+        headerExtra={<Badge variant={statusVariant}>{client.status}</Badge>}
+        actions={
+          <ActionsCard
+            footer={<p>Created: {new Date(client.createdAt).toLocaleString()}</p>}
           >
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
-          </button>
-          <h1 className="text-3xl font-bold text-gray-900">Client Details</h1>
-        </div>
-      </div>
-
-      {error && (
-        <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
-          {error}
-        </div>
-      )}
-
-      <div className="grid grid-cols-3 gap-6">
-        {/* Main Info */}
-        <div className="col-span-2">
-          <div className="bg-white rounded-lg shadow p-6">
-            <h2 className="text-xl font-semibold mb-4">Account Information</h2>
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-semibold text-gray-700">Email</label>
-                <p className="text-gray-900 mt-1">{client.email}</p>
-              </div>
-              <div>
-                <label className="text-sm font-semibold text-gray-700">OAuth Provider</label>
-                <p className="text-gray-900 mt-1 capitalize">{client.oauthProvider}</p>
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-semibold text-gray-700">Status</label>
-                  <p className="mt-1">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                        client.status === 'active'
-                          ? 'bg-green-100 text-green-800'
-                          : client.status === 'suspended'
-                            ? 'bg-red-100 text-red-800'
-                            : 'bg-gray-100 text-gray-800'
-                      }`}
-                    >
-                      {client.status}
-                    </span>
-                  </p>
-                </div>
-                <div>
-                  <label className="text-sm font-semibold text-gray-700">Preview User</label>
-                  <p className="text-gray-900 mt-1">{client.isPreview ? 'Yes' : 'No'}</p>
-                </div>
-              </div>
-              {client.stats && (
-                <>
-                  <div className="grid grid-cols-2 gap-4 pt-4 border-t">
-                    <div>
-                      <label className="text-sm font-semibold text-gray-700">
-                        Total Flashcards
-                      </label>
-                      <p className="text-gray-900 mt-1">{client.stats.totalFlashcards}</p>
-                    </div>
-                    <div>
-                      <label className="text-sm font-semibold text-gray-700">
-                        Active Subscription
-                      </label>
-                      <p className="text-gray-900 mt-1">
-                        {client.stats.activeSubscription ? 'Yes' : 'No'}
-                      </p>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Actions */}
-        <div>
-          <div className="bg-white rounded-lg shadow p-6">
-            <h3 className="font-semibold text-lg mb-4">Actions</h3>
-            <div className="space-y-3">
-              {client.status === 'active' ? (
-                <button
-                  onClick={handleSuspend}
-                  disabled={isSuspending}
-                  className="w-full px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 font-medium disabled:opacity-50"
-                >
-                  {isSuspending ? 'Suspending...' : 'Suspend'}
-                </button>
-              ) : (
-                <button
-                  onClick={handleRestore}
-                  disabled={isRestoring}
-                  className="w-full px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-medium disabled:opacity-50"
-                >
-                  {isRestoring ? 'Restoring...' : 'Restore'}
-                </button>
-              )}
+            {client.status === 'active' ? (
               <button
-                onClick={() => setShowDeleteConfirm(true)}
-                className="w-full px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium"
+                onClick={handleSuspend}
+                disabled={isSuspending}
+                className="w-full px-4 py-2.5 bg-yellow-500 hover:bg-yellow-600 text-white rounded-lg font-semibold transition-colors disabled:opacity-50"
               >
-                Delete
+                {isSuspending ? 'Suspending…' : 'Suspend'}
               </button>
+            ) : (
+              <button
+                onClick={handleRestore}
+                disabled={isRestoring}
+                className="w-full px-4 py-2.5 bg-green-600 hover:bg-green-700 text-white rounded-lg font-semibold transition-colors disabled:opacity-50"
+              >
+                {isRestoring ? 'Restoring…' : 'Restore'}
+              </button>
+            )}
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors"
+            >
+              Delete
+            </button>
+          </ActionsCard>
+        }
+      >
+        {error && (
+          <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">
+            {error}
+          </div>
+        )}
+
+        <DetailSection title="Account Information">
+          <div className="space-y-5">
+            <DetailField label="Email">{client.email}</DetailField>
+            <DetailField label="OAuth Provider">
+              <span className="capitalize">{client.oauthProvider}</span>
+            </DetailField>
+            <div className="grid grid-cols-2 gap-6">
+              <DetailField label="Status">
+                <Badge variant={statusVariant}>{client.status}</Badge>
+              </DetailField>
+              <DetailField label="Preview User">{client.isPreview ? 'Yes' : 'No'}</DetailField>
             </div>
 
-            {/* Dates */}
-            <div className="mt-6 pt-6 border-t space-y-2 text-sm text-gray-600">
-              <p>Created: {new Date(client.createdAt).toLocaleString()}</p>
-            </div>
+            {client.stats && (
+              <div className="grid grid-cols-2 gap-6 pt-4 border-t">
+                <DetailField label="Total Flashcards">{client.stats.totalFlashcards}</DetailField>
+                <DetailField label="Active Subscription">
+                  {client.stats.activeSubscription ? 'Yes' : 'No'}
+                </DetailField>
+              </div>
+            )}
           </div>
-        </div>
-      </div>
+        </DetailSection>
+      </DetailPageLayout>
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center">
-          <div className="bg-white rounded-lg p-6 max-w-sm">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 max-w-sm w-full mx-4 shadow-xl">
             <h3 className="text-lg font-semibold mb-4">Delete Client</h3>
             <p className="text-gray-600 mb-6">
               Are you sure you want to delete this client user? This action cannot be undone.
             </p>
-            <div className="flex gap-4">
+            <div className="flex gap-3">
               <button
                 onClick={handleDelete}
                 disabled={isDeleting}
                 className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50"
               >
-                {isDeleting ? 'Deleting...' : 'Delete'}
+                {isDeleting ? 'Deleting…' : 'Delete'}
               </button>
               <button
                 onClick={() => setShowDeleteConfirm(false)}
@@ -205,6 +151,6 @@ export default function ClientDetailPage() {
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useUser, useDeleteUser } from '@/hooks/useUsers'
-import { Button } from '@/components/Button'
-import { ArrowLeft } from 'lucide-react'
+import { DetailPageLayout, DetailSection, DetailField, ActionsCard } from '@/components/DetailPageLayout'
+import { Badge } from '@/components/Badge'
 
 export default function UserDetailPage() {
   const { userId } = useParams<{ userId: string }>()
@@ -22,9 +22,7 @@ export default function UserDetailPage() {
     }
   }
 
-  if (!userId) {
-    return <div className="p-8 text-red-600">Invalid user ID</div>
-  }
+  if (!userId) return <div className="p-8 text-red-600">Invalid user ID</div>
 
   if (error) {
     return (
@@ -36,127 +34,89 @@ export default function UserDetailPage() {
     )
   }
 
-  if (isLoading || !user) {
-    return <div className="p-8 text-center">Loading user details...</div>
-  }
+  if (isLoading || !user) return <div className="p-8 text-center">Loading user details…</div>
+
+  const roleVariant =
+    user.role === 'admin' ? 'error' : user.role === 'agent' ? 'info' : 'success'
 
   return (
-    <div className="p-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div className="flex items-center gap-4">
-          <button
-            onClick={() => navigate('/dashboard/users')}
-            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
-            title="Back to list"
+    <>
+      <DetailPageLayout
+        title={user.username}
+        backTo="/dashboard/users"
+        headerExtra={<Badge variant={roleVariant}>{user.role}</Badge>}
+        actions={
+          <ActionsCard
+            footer={
+              <>
+                <p>Created: {new Date(user.createdAt).toLocaleString()}</p>
+                {user.updatedAt && <p>Updated: {new Date(user.updatedAt).toLocaleString()}</p>}
+              </>
+            }
           >
-            <ArrowLeft className="w-6 h-6 text-gray-600" />
-          </button>
-          <h1 className="text-3xl font-bold text-gray-900">{user.username}</h1>
-        </div>
-      </div>
-
-      <div className="bg-white rounded-lg shadow p-6 space-y-6">
-        {/* User Info */}
-        <div className="grid grid-cols-2 gap-4">
-          <div>
-            <label className="text-sm font-medium text-gray-500">User ID</label>
-            <p className="text-lg text-gray-900">{user._id || user.id}</p>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-gray-500">Username</label>
-            <p className="text-lg text-gray-900">{user.username}</p>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-gray-500">Email</label>
-            <p className="text-lg text-gray-900">{user.email}</p>
-          </div>
-          <div>
-            <label className="text-sm font-medium text-gray-500">Role</label>
-            <span
-              className={`inline-block px-3 py-1 rounded-full text-xs font-semibold ${
-                user.role === 'admin'
-                  ? 'bg-red-100 text-red-800'
-                  : user.role === 'agent'
-                    ? 'bg-blue-100 text-blue-800'
-                    : 'bg-green-100 text-green-800'
-              }`}
+            <button
+              onClick={() => navigate(`/dashboard/users/${userId}/edit`)}
+              className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
             >
-              {user.role}
-            </span>
-          </div>
-          {user.name && (
-            <div>
-              <label className="text-sm font-medium text-gray-500">Name</label>
-              <p className="text-lg text-gray-900">{user.name}</p>
-            </div>
-          )}
-          {user.phoneNumber && (
-            <div>
-              <label className="text-sm font-medium text-gray-500">Phone</label>
-              <p className="text-lg text-gray-900">
+              Edit User
+            </button>
+            <button
+              onClick={() => setShowDeleteConfirm(true)}
+              className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors"
+            >
+              Delete User
+            </button>
+          </ActionsCard>
+        }
+      >
+        <DetailSection title="User Information">
+          <div className="grid grid-cols-2 gap-6">
+            <DetailField label="User ID">
+              <span className="font-mono text-sm">{user._id || user.id}</span>
+            </DetailField>
+            <DetailField label="Username">{user.username}</DetailField>
+            <DetailField label="Email">{user.email}</DetailField>
+            <DetailField label="Role">
+              <Badge variant={roleVariant}>{user.role}</Badge>
+            </DetailField>
+            {user.name && <DetailField label="Name">{user.name}</DetailField>}
+            {user.phoneNumber && (
+              <DetailField label="Phone">
                 {user.phoneCode} {user.phoneNumber}
-              </p>
-            </div>
-          )}
-        </div>
+              </DetailField>
+            )}
+          </div>
+        </DetailSection>
 
         {user.remark && (
-          <div className="border-t pt-6">
-            <label className="text-sm font-medium text-gray-500">Remark</label>
-            <p className="text-gray-900 mt-2">{user.remark}</p>
-          </div>
+          <DetailSection title="Remark">
+            <p className="text-gray-700">{user.remark}</p>
+          </DetailSection>
         )}
 
         {user.permissions && user.permissions.length > 0 && (
-          <div className="border-t pt-6">
-            <label className="text-sm font-medium text-gray-500 block mb-3">Permissions</label>
+          <DetailSection title="Permissions">
             <div className="flex flex-wrap gap-2">
               {user.permissions.map((perm) => (
-                <span
-                  key={perm}
-                  className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-gray-100 text-gray-800"
-                >
+                <Badge key={perm} variant="default">
                   {perm}
-                </span>
+                </Badge>
               ))}
             </div>
-          </div>
+          </DetailSection>
         )}
-
-        <div className="border-t pt-6 text-sm text-gray-500">
-          <p>Created at: {new Date(user.createdAt).toLocaleString()}</p>
-          {user.updatedAt && <p>Updated at: {new Date(user.updatedAt).toLocaleString()}</p>}
-        </div>
-      </div>
-
-      {/* Actions */}
-      <div className="mt-8 flex gap-4">
-        <Button
-          onClick={() => navigate(`/dashboard/users/${userId}/edit`)}
-          variant="default"
-          className="flex-1"
-        >
-          Edit User
-        </Button>
-        <Button
-          onClick={() => setShowDeleteConfirm(true)}
-          variant="destructive"
-          className="flex-1"
-        >
-          Delete User
-        </Button>
-      </div>
+      </DetailPageLayout>
 
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
-          <div className="bg-white rounded-lg p-8 max-w-sm">
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-xl p-6 max-w-sm w-full mx-4 shadow-xl">
             <h3 className="text-lg font-bold text-gray-900 mb-4">Delete User</h3>
             <p className="text-gray-600 mb-6">
               Are you sure you want to delete user <strong>{user.username}</strong>? This action
               cannot be undone.
             </p>
-            <div className="flex gap-4">
+            <div className="flex gap-3">
               <button
                 onClick={() => setShowDeleteConfirm(false)}
                 className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50"
@@ -168,12 +128,12 @@ export default function UserDetailPage() {
                 disabled={deleteUser.isPending}
                 className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:opacity-50"
               >
-                {deleteUser.isPending ? 'Deleting...' : 'Delete'}
+                {deleteUser.isPending ? 'Deleting…' : 'Delete'}
               </button>
             </div>
           </div>
         </div>
       )}
-    </div>
+    </>
   )
 }
