@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { Plus, Edit2, Trash2 } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { Plus } from 'lucide-react'
 import { Button } from '@/components/Button'
 import { useTopics, useDeleteTopic } from '@/hooks/useTopics'
 import { DataTable, Column } from '@/components/DataTable'
@@ -12,6 +12,7 @@ export default function TopicListPage() {
   const [statusFilter, setStatusFilter] = useState<'active' | 'draft' | 'archived' | ''>('')
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; name: string } | null>(null)
   const limit = 20
+  const navigate = useNavigate()
 
   const { data, isLoading, error } = useTopics(page, limit)
   const deleteTopicMutation = useDeleteTopic()
@@ -74,27 +75,6 @@ export default function TopicListPage() {
       header: 'Created',
       cell: (topic) => new Date(topic.createdAt).toLocaleDateString('en-GB'),
     },
-    {
-      header: 'Actions',
-      headerClassName: 'text-center',
-      className: 'text-center space-x-3',
-      cell: (topic) => (
-        <>
-          <Link
-            to={`/dashboard/topics/${topic._id}/edit`}
-            className="text-blue-500 hover:text-blue-700 font-medium"
-          >
-            Edit
-          </Link>
-          <button
-            onClick={() => setDeleteConfirm({ id: topic._id, name: topic.name })}
-            className="text-red-500 hover:text-red-700 font-medium"
-          >
-            Delete
-          </button>
-        </>
-      ),
-    },
   ]
 
   return (
@@ -148,6 +128,7 @@ export default function TopicListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(topic) => navigate(`/dashboard/topics/${topic._id}/edit`)}
         emptyMessage="No topics found"
       />
 

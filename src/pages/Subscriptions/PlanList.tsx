@@ -77,19 +77,6 @@ export default function PlanListPage() {
         </Badge>
       ),
     },
-    {
-      header: 'Actions',
-      headerClassName: 'text-center',
-      className: 'text-center',
-      cell: (plan) => (
-        <button
-          onClick={() => setDeleteConfirm({ id: plan._id, name: plan.displayName })}
-          className="text-red-500 hover:text-red-700 font-medium"
-        >
-          Delete
-        </button>
-      ),
-    },
   ]
 
   return (

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useFlashcardReports, useResolveFlashcardReport } from '@/hooks/useFlashcards'
 import { AlertTriangle, CheckCircle2, Eye, XCircle } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -11,6 +11,7 @@ export default function FlashcardReportsPage() {
   const [page, setPage] = useState(1)
   const [isAdminChecked, setIsAdminChecked] = useState(false)
   const limit = 20
+  const navigate = useNavigate()
 
   const { data, isLoading, error } = useFlashcardReports(page, limit, isAdminChecked)
   const reports = data?.data || []
@@ -94,33 +95,16 @@ export default function FlashcardReportsPage() {
       cell: (report) => new Date(report.createdAt).toLocaleDateString('en-GB'),
     },
     {
-      header: 'Actions',
-      headerClassName: 'text-right',
-      className: 'text-right',
-      cell: (report) => (
-        <div className="flex justify-end items-center gap-3">
-          {!report.isAdminChecked && (
-            <button
-              onClick={() => {
-                setResolvingId(report._id);
-                setIsVerified(false);
-                setNote('');
-              }}
-              className="text-blue-500 hover:text-blue-700 font-semibold text-sm"
-            >
-              Resolve
-            </button>
-          )}
-          {report.isAdminChecked && report.note && (
-            <div className="group relative">
-               <span className="text-gray-400 text-xs cursor-help border-b border-dotted border-gray-300">View Note</span>
-               <div className="hidden group-hover:block absolute right-0 bottom-full mb-2 z-10 w-48 bg-gray-900 text-white text-[10px] p-2 rounded-lg shadow-xl translate-y-[-5px]">
-                  <strong>Note:</strong> {report.note}
-               </div>
-            </div>
-          )}
+      header: 'Note',
+      cell: (report) => report.note ? (
+        <div className="max-w-[200px] truncate text-xs text-gray-500" title={report.note}>
+          {report.note}
         </div>
-      ),
+      ) : '-',
+    },
+    {
+      header: 'Date',
+      cell: (report) => new Date(report.createdAt).toLocaleDateString('en-GB'),
     },
   ]
 
@@ -159,6 +143,16 @@ export default function FlashcardReportsPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(report) => {
+          if (!report.isAdminChecked) {
+            setResolvingId(report._id);
+            setIsVerified(false);
+            setNote('');
+          } else {
+            // Already reviewed, navigate to flashcard detail
+            navigate(`/dashboard/flashcards/${report.flashcardId}`);
+          }
+        }}
         emptyMessage="No reports found"
       />
 

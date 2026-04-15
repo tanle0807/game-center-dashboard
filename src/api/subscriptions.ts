@@ -17,16 +17,61 @@ export interface PlanFeature {
   featureValue: number
 }
 
+export interface SubscriptionTransactionInfo {
+  transactionId: string
+  originalTransactionId: string
+  webOrderLineItemId?: string
+  bundleId?: string
+  productId?: string
+  subscriptionGroupIdentifier?: string
+  purchaseDate: number
+  originalPurchaseDate: number
+  expiresDate: number
+  quantity: number
+  type: string
+  deviceVerification?: string
+  deviceVerificationNonce?: string
+  inAppOwnershipType?: string
+  signedDate?: number
+  environment: string
+  transactionReason?: string
+  storefront?: string
+  storefrontId?: string
+  price: number
+  currency: string
+  appTransactionId?: string
+}
+
 export interface Subscription {
   _id: string
-  userId: string
-  planId: string
+  userId: {
+    _id: string
+    email: string
+    nickname: string
+    avatarId?: {
+      _id: string
+      name: string
+      url: string
+    }
+    nicknameId?: {
+      _id: string
+      name: string
+    }
+  }
+  planId: Plan
+  provider: string
+  providerRefId: string
+  appleEnvironment?: string
   status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'expired'
   currentPeriodStart: string
   currentPeriodEnd: string
+  cancelAtPeriodEnd: boolean
+  canceledAt: string | null
+  latestTransactionInfo?: SubscriptionTransactionInfo
   createdAt: string
   updatedAt: string
 }
+
 
 export interface Invoice {
   _id: string

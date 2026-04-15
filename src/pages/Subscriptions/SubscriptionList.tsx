@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { DataTable, Column } from '@/components/DataTable'
 import { Badge } from '@/components/Badge'
 import { useSubscriptions } from '@/hooks/useSubscriptions'
@@ -8,27 +9,93 @@ export default function SubscriptionListPage() {
   const [page, setPage] = useState(1)
   const [statusFilter, setStatusFilter] = useState<Subscription['status'] | ''>('')
   const limit = 20
+  const navigate = useNavigate()
 
   const { data, isLoading, error } = useSubscriptions(page, limit, statusFilter ? { status: statusFilter } : undefined)
 
   const subscriptions = data?.data || (Array.isArray(data) ? data : [])
   const total = data?.total || (Array.isArray(data) ? data.length : 0)
 
-  const columns: Column<any>[] = [
+  const formatCurrency = (amount: number, currency: string) => {
+    // Apple price is usually in fixed-point or micros. Based on instruction/JSON, it seems 99000000 = 99,000 VND
+    // We divide by 1000 if it's VND and looks like a micro-amount.
+    let displayAmount = amount
+    if (currency === 'VND' && amount > 1000000) {
+      displayAmount = amount / 1000
+    }
+    
+    return new Intl.NumberFormat('vi-VN', {
+      style: 'currency',
+      currency: currency,
+    }).format(displayAmount)
+  }
+
+  const columns: Column<Subscription>[] = [
     {
-      header: 'User ID',
+      header: 'User',
       cell: (sub) => (
-        <span className="font-mono text-[10px] text-gray-400">
-           {sub.userId}
+        <div className="flex flex-col">
+          <span className="font-medium text-gray-900">
+            {sub.userId?.avatarId?.name} {sub.userId?.nicknameId?.name}
+          </span>
+          <span className="text-xs text-gray-500">{sub.userId?.email}</span>
+        </div>
+      ),
+    },
+    {
+      header: 'Transaction',
+      cell: (sub) => (
+        <span className="font-mono text-xs text-gray-500">
+          {sub.originalTransactionId}
         </span>
       ),
     },
     {
-      header: 'Plan ID',
+      header: 'Environment',
       cell: (sub) => (
-        <span className="font-mono text-[10px] text-gray-400">
-           {sub.planId}
+        <Badge variant={sub.appleEnvironment === 'sandbox' ? 'warning' : 'info'}>
+          {sub.appleEnvironment || 'production'}
+        </Badge>
+      ),
+    },
+    {
+      header: 'Price',
+      cell: (sub) => {
+        const info = sub.latestTransactionInfo
+        if (!info) return '-'
+        return (
+          <div className="flex flex-col">
+            <span className="font-semibold text-gray-900">
+              {formatCurrency(info.price, info.currency)}
+            </span>
+            <span className="text-[10px] text-gray-400 uppercase">{info.currency}</span>
+          </div>
+        )
+      },
+    },
+    {
+      header: 'Period Start',
+      cell: (sub) => (
+        <span className="text-sm text-gray-600">
+          {new Date(sub.currentPeriodStart).toLocaleDateString('vi-VN')}
         </span>
+      ),
+    },
+    {
+      header: 'Period End',
+      cell: (sub) => (
+        <div className="flex items-center gap-2">
+          <span className="text-sm text-gray-600">
+            {new Date(sub.currentPeriodEnd).toLocaleDateString('vi-VN')}
+          </span>
+          <input
+            type="checkbox"
+            checked={sub.cancelAtPeriodEnd}
+            disabled
+            className="h-3 w-3 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            title="Cancel at period end"
+          />
+        </div>
       ),
     },
     {
@@ -43,25 +110,21 @@ export default function SubscriptionListPage() {
           default: variant = 'default'; break
         }
         return (
-          <Badge variant={variant}>
-            {sub.status}
-          </Badge>
+          <div className="flex flex-col gap-1">
+            <Badge variant={variant}>
+              {sub.status}
+            </Badge>
+            {sub.status === 'canceled' && sub.canceledAt && (
+              <span className="text-[10px] text-red-500 italic">
+                {new Date(sub.canceledAt).toLocaleDateString('vi-VN')}
+              </span>
+            )}
+          </div>
         )
       },
     },
-    {
-      header: 'Period Start',
-      cell: (sub) => new Date(sub.currentPeriodStart).toLocaleDateString('en-GB'),
-    },
-    {
-      header: 'Period End',
-      cell: (sub) => new Date(sub.currentPeriodEnd).toLocaleDateString('en-GB'),
-    },
-    {
-      header: 'Created',
-      cell: (sub) => new Date(sub.createdAt).toLocaleDateString('en-GB'),
-    },
   ]
+
 
   return (
     <div className="p-8">
@@ -103,6 +166,9 @@ export default function SubscriptionListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(sub) => {
+          if (sub.userId?._id) navigate(`/dashboard/users/${sub.userId._id}`)
+        }}
         emptyMessage="No subscriptions found"
       />
     </div>

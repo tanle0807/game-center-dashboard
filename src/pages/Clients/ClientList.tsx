@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useClients } from '@/hooks/useClients'
 import { DataTable, Column } from '@/components/DataTable'
 import { Badge } from '@/components/Badge'
@@ -10,6 +10,7 @@ export default function ClientListPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<'active' | 'deleted' | 'suspended' | ''>('')
   const limit = 20
+  const navigate = useNavigate()
 
   const { data, isLoading, error } = useClients(page, limit, {
     search: searchQuery || undefined,
@@ -56,19 +57,6 @@ export default function ClientListPage() {
     {
       header: 'Created At',
       cell: (client) => new Date(client.createdAt).toLocaleDateString('en-GB'),
-    },
-    {
-      header: 'Actions',
-      headerClassName: 'text-right',
-      className: 'text-right',
-      cell: (client) => (
-        <Link
-          to={`/dashboard/clients/${client._id}`}
-          className="text-blue-500 hover:text-blue-700 font-semibold text-sm"
-        >
-          View Details
-        </Link>
-      ),
     },
   ]
 
@@ -123,6 +111,7 @@ export default function ClientListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(client) => navigate(`/dashboard/clients/${client._id}`)}
         emptyMessage="No clients found matching your criteria"
       />
     </div>

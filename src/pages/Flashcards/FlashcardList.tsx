@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
 import { useFlashcards } from '@/hooks/useFlashcards'
 import { AlertTriangle } from 'lucide-react'
 import { DataTable, Column } from '@/components/DataTable'
@@ -10,6 +10,7 @@ export default function FlashcardListPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [statusFilter, setStatusFilter] = useState<string>('')
   const limit = 20
+  const navigate = useNavigate()
 
   const { data, isLoading, error } = useFlashcards(page, limit, {
     search: searchQuery || undefined,
@@ -58,19 +59,6 @@ export default function FlashcardListPage() {
     {
       header: 'Created At',
       cell: (card) => new Date(card.createdAt).toLocaleDateString('en-GB'),
-    },
-    {
-      header: 'Actions',
-      headerClassName: 'text-right',
-      className: 'text-right',
-      cell: (card) => (
-        <Link
-          to={`/dashboard/flashcards/${card._id}`}
-          className="text-blue-500 hover:text-blue-700 font-medium"
-        >
-          View Details
-        </Link>
-      ),
     },
   ]
 
@@ -127,6 +115,7 @@ export default function FlashcardListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(card) => navigate(`/dashboard/flashcards/${card._id}`)}
         emptyMessage="No flashcards found"
       />
     </div>

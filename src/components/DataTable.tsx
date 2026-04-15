@@ -20,6 +20,8 @@ interface DataTableProps<T> {
   limit?: number
   total?: number
   onPageChange?: (page: number) => void
+  // Row click
+  onRowClick?: (item: T) => void
 }
 
 export function DataTable<T>({
@@ -32,6 +34,7 @@ export function DataTable<T>({
   limit = 20,
   total = 0,
   onPageChange,
+  onRowClick,
 }: DataTableProps<T>) {
   const totalPages = Math.ceil(total / limit)
   const startRange = data.length > 0 ? (page - 1) * limit + 1 : 0
@@ -85,7 +88,16 @@ export function DataTable<T>({
                 </tr>
               ) : (
                 data.map((item, rowIndex) => (
-                  <tr key={rowIndex} className="hover:bg-gray-50/50 transition-colors">
+                  <tr
+                    key={rowIndex}
+                    onClick={onRowClick ? () => onRowClick(item) : undefined}
+                    className={cn(
+                      'transition-colors',
+                      onRowClick
+                        ? 'cursor-pointer hover:bg-blue-50/60'
+                        : 'hover:bg-gray-50/50'
+                    )}
+                  >
                     {columns.map((column, colIndex) => (
                       <td
                         key={colIndex}

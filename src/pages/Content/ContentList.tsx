@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/Button'
 import { useContents, useDeleteContent } from '@/hooks/useContent'
@@ -9,6 +9,7 @@ import { Badge } from '@/components/Badge'
 export default function ContentListPage() {
   const [page, setPage] = useState(1)
   const limit = 20
+  const navigate = useNavigate()
 
   const { data, isLoading, error } = useContents(page, limit)
   const [deleteConfirm, setDeleteConfirm] = useState<{ id: string; title: string } | null>(null)
@@ -53,27 +54,6 @@ export default function ContentListPage() {
       header: 'Created',
       cell: (content) => new Date(content.createdAt).toLocaleDateString('en-GB'),
     },
-    {
-      header: 'Actions',
-      headerClassName: 'text-center',
-      className: 'text-center space-x-3',
-      cell: (content) => (
-        <>
-          <Link
-            to={`/dashboard/content/${content._id}/edit`}
-            className="text-blue-500 hover:text-blue-700 font-medium"
-          >
-            Edit
-          </Link>
-          <button
-            onClick={() => setDeleteConfirm({ id: content._id, title: content.title })}
-            className="text-red-500 hover:text-red-700 font-medium"
-          >
-            Delete
-          </button>
-        </>
-      ),
-    },
   ]
 
   return (
@@ -98,6 +78,7 @@ export default function ContentListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(content) => navigate(`/dashboard/content/${content._id}/edit`)}
         emptyMessage="No content items found"
       />
 

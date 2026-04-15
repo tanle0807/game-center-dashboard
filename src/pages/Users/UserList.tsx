@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useUsers } from '@/hooks/useUsers'
 import { Button } from '@/components/Button'
 import { DataTable, Column } from '@/components/DataTable'
@@ -8,6 +8,7 @@ import { Badge } from '@/components/Badge'
 export default function UserListPage() {
   const [page, setPage] = useState(1)
   const limit = 20
+  const navigate = useNavigate()
   const { data, isLoading, error } = useUsers(page, limit)
 
   const users = data?.data || (Array.isArray(data) ? data : [])
@@ -47,27 +48,6 @@ export default function UserListPage() {
       header: 'Created At',
       cell: (user) => new Date(user.createdAt).toLocaleDateString('en-GB'),
     },
-    {
-      header: 'Actions',
-      headerClassName: 'text-right',
-      className: 'text-right space-x-4',
-      cell: (user) => (
-        <>
-          <Link
-            to={`/dashboard/users/${user._id || user.id}`}
-            className="text-blue-500 hover:text-blue-700 font-medium"
-          >
-            View
-          </Link>
-          <Link
-            to={`/dashboard/users/${user._id || user.id}/edit`}
-            className="text-blue-500 hover:text-blue-700 font-medium"
-          >
-            Edit
-          </Link>
-        </>
-      ),
-    },
   ]
 
   return (
@@ -95,6 +75,7 @@ export default function UserListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(user) => navigate(`/dashboard/users/${user._id || user.id}`)}
         emptyMessage="No users found"
       />
     </div>

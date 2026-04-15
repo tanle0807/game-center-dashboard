@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { DataTable, Column } from '@/components/DataTable'
 import { Badge } from '@/components/Badge'
 import { useInvoices } from '@/hooks/useSubscriptions'
@@ -8,6 +9,7 @@ export default function InvoiceListPage() {
   const [page, setPage] = useState(1)
   const [statusFilter, setStatusFilter] = useState<Invoice['status'] | ''>('')
   const limit = 20
+  const navigate = useNavigate()
 
   const { data, isLoading, error } = useInvoices(page, limit, statusFilter ? { status: statusFilter } : undefined)
 
@@ -93,6 +95,9 @@ export default function InvoiceListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
+        onRowClick={(invoice) => {
+          if (invoice.userId) navigate(`/dashboard/users/${invoice.userId}`)
+        }}
         emptyMessage="No invoices found"
       />
     </div>
