@@ -47,17 +47,19 @@ export default function CreateContentPage() {
   }
 
   return (
-    <div className="max-w-4xl">
-      {/* Header */}
-      <button
-        onClick={() => navigate('/dashboard/content')}
-        className="flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-6"
-      >
-        <ArrowLeft size={20} />
-        Back to Content
-      </button>
-
-      <h1 className="text-3xl font-bold mb-6">Create Content</h1>
+    <div className="p-8">
+      <div className="mb-8 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate('/dashboard/content')}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            title="Back to list"
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900">Create Content</h1>
+        </div>
+      </div>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">

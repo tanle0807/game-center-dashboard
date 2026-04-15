@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useUser, useUpdateUser, useUpdateUserPermissions } from '@/hooks/useUsers'
 import { Button } from '@/components/Button'
+import { ArrowLeft } from 'lucide-react'
 
 export default function EditUserPage() {
   const { userId } = useParams<{ userId: string }>()
@@ -107,15 +108,18 @@ export default function EditUserPage() {
   const commonPermissions = ['player:create', 'report:view', 'content:manage', 'topic:manage']
 
   return (
-    <div className="p-8 max-w-2xl">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold">Edit User: {user.username}</h1>
-        <button
-          onClick={() => navigate(`/dashboard/users/${userId}`)}
-          className="text-gray-600 hover:text-gray-900"
-        >
-          ← Back
-        </button>
+    <div className="p-8">
+      <div className="mb-8 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate(`/dashboard/users/${userId}`)}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            title="Back to details"
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900">Edit User: {user.username}</h1>
+        </div>
       </div>
 
       {error_ && (

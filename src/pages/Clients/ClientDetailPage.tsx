@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom'
 import { useClient, useDeleteClient, useSuspendClient, useRestoreClient } from '@/hooks/useClients'
 import { useState } from 'react'
+import { ArrowLeft } from 'lucide-react'
 
 export default function ClientDetailPage() {
   const { clientId } = useParams()
@@ -61,14 +62,17 @@ export default function ClientDetailPage() {
 
   return (
     <div className="p-8">
-      <div className="mb-6 flex justify-between items-center">
-        <h1 className="text-3xl font-bold">Client Details</h1>
-        <button
-          onClick={() => navigate('/dashboard/clients')}
-          className="text-gray-600 hover:text-gray-900"
-        >
-          ← Back
-        </button>
+      <div className="mb-8 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate('/dashboard/clients')}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            title="Back to list"
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900">Client Details</h1>
+        </div>
       </div>
 
       {error && (

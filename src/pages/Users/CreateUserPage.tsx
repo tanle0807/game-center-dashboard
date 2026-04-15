@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { useCreateAgent, useCreatePlayer } from '@/hooks/useUsers'
 import { Button } from '@/components/Button'
+import { ArrowLeft } from 'lucide-react'
 
 export default function CreateUserPage() {
   const navigate = useNavigate()
@@ -72,8 +73,19 @@ export default function CreateUserPage() {
   const commonPermissions = ['player:create', 'report:view', 'content:manage', 'topic:manage']
 
   return (
-    <div className="p-8 max-w-2xl">
-      <h1 className="text-3xl font-bold mb-6">Create {isAgent ? 'Agent' : 'Player'} User</h1>
+    <div className="p-8">
+      <div className="mb-8 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate('/dashboard/users')}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            title="Back to list"
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900">Create {isAgent ? 'Agent' : 'Player'} User</h1>
+        </div>
+      </div>
 
       {error && (
         <div className="mb-6 bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">

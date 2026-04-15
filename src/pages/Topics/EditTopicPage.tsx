@@ -57,17 +57,19 @@ export default function EditTopicPage() {
   if (!topic) return <div>Topic not found</div>
 
   return (
-    <div className="max-w-2xl">
-      {/* Header */}
-      <button
-        onClick={() => navigate('/dashboard/topics')}
-        className="flex items-center gap-2 text-blue-600 hover:text-blue-800 mb-6"
-      >
-        <ArrowLeft size={20} />
-        Back to Topics
-      </button>
-
-      <h1 className="text-3xl font-bold mb-6">Edit Topic</h1>
+    <div className="p-8">
+      <div className="mb-8 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button
+            onClick={() => navigate('/dashboard/topics')}
+            className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+            title="Back to list"
+          >
+            <ArrowLeft className="w-6 h-6 text-gray-600" />
+          </button>
+          <h1 className="text-3xl font-bold text-gray-900">Edit Topic</h1>
+        </div>
+      </div>
 
       {error && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded mb-6">
