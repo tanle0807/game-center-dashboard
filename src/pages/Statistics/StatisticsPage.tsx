@@ -13,6 +13,23 @@ import { TrendingUp, Users, BookOpen, CreditCard, Calendar, Activity, Zap, Headp
 
 type DateRange = 7 | 30 | 90
 
+const formatValue = (val: any): any => {
+  if (val === null || val === undefined) return 0
+  if (typeof val === 'object') {
+    if ('count' in val) return val.count
+    if ('value' in val) return val.value
+    if ('total' in val) return val.total
+    
+    // Fallback: try to find the first numeric property
+    const numericFallback = Object.values(val).find(v => typeof v === 'number')
+    if (typeof numericFallback === 'number') return numericFallback
+    
+    // Last resort: stringify it so React doesn't crash on object rendering
+    return JSON.stringify(val)
+  }
+  return val
+}
+
 export default function StatisticsPage() {
   const [dateRange, setDateRange] = useState<DateRange>(30)
 
@@ -72,28 +89,28 @@ export default function StatisticsPage() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <PremiumMetricCard 
             label="Total Community" 
-            value={overview.totalUsers} 
+            value={formatValue(overview.totalUsers)} 
             icon={<Users className="w-5 h-5" />} 
             color="blue"
             description="All registered users"
           />
           <PremiumMetricCard 
             label="Flashcard Vault" 
-            value={overview.totalFlashcards} 
+            value={formatValue(overview.totalFlashcards)} 
             icon={<BookOpen className="w-5 h-5" />} 
             color="indigo"
             description="Knowledge bits created"
           />
           <PremiumMetricCard 
             label="Premium Pulse" 
-            value={overview.activeSubscribers} 
+            value={formatValue(overview.activeSubscribers)} 
             icon={<CreditCard className="w-5 h-5" />} 
             color="emerald"
             description="Active paid users"
           />
           <PremiumMetricCard 
             label="Daily Velocity" 
-            value={overview.newSignupsToday} 
+            value={formatValue(overview.newSignupsToday)} 
             icon={<TrendingUp className="w-5 h-5" />} 
             color="amber"
             description="New signups discovered today"
@@ -118,13 +135,13 @@ export default function StatisticsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {userGrowth?.slice(0, 10).map((item: UserGrowthData, idx: number) => (
+                {(Array.isArray(userGrowth) ? userGrowth : []).slice(0, 10).map((item: UserGrowthData, idx: number) => (
                   <tr key={idx} className="group hover:bg-gray-50/50 transition-colors">
                     <td className="px-8 py-4 font-semibold text-gray-700">
                       {new Date(item.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
                     </td>
                     <td className="px-8 py-4 text-right">
-                      <Badge variant="info">+{item.count} users</Badge>
+                      <Badge variant="info">+{formatValue(item.count)} users</Badge>
                     </td>
                   </tr>
                 ))}
@@ -140,19 +157,19 @@ export default function StatisticsPage() {
             <h2 className="text-xl font-bold text-gray-800">Revenue Mix</h2>
           </div>
           <div className="space-y-6">
-            {subscriptionStats?.map((stat: SubscriptionStatsData, idx: number) => (
+            {(Array.isArray(subscriptionStats) ? subscriptionStats : []).map((stat: SubscriptionStatsData, idx: number) => (
               <div key={idx} className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm hover:shadow-md transition-all">
                 <div className="flex justify-between items-start mb-6">
-                   <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-blue-600 transition-colors">{stat.plan}</h3>
+                   <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-blue-600 transition-colors">{formatValue(stat.plan)}</h3>
                    <Badge variant={stat.plan.toLowerCase() === 'free' ? 'default' : 'success'}>Plan</Badge>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-1">
-                    <p className="text-3xl font-black text-gray-900">{stat.activeCount.toLocaleString()}</p>
+                    <p className="text-3xl font-black text-gray-900">{formatValue(stat.activeCount).toLocaleString()}</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Active Subs</p>
                   </div>
                   <div className="space-y-1 text-right">
-                    <p className="text-3xl font-black text-emerald-600">${stat.revenue.toLocaleString()}</p>
+                    <p className="text-3xl font-black text-emerald-600">${formatValue(stat.revenue).toLocaleString()}</p>
                     <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Revenue</p>
                   </div>
                 </div>
@@ -170,10 +187,10 @@ export default function StatisticsPage() {
         </div>
         {engagement && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <CompactMetricCard label="DAU" value={engagement.dau} icon={<Activity className="w-4 h-4" />} color="blue" />
-            <CompactMetricCard label="MAU" value={engagement.mau} icon={<Users className="w-4 h-4" />} color="indigo" />
-            <CompactMetricCard label="Flashcards / User" value={engagement.avgFlashcardsPerUser.toFixed(1)} icon={<BookOpen className="w-4 h-4" />} color="amber" />
-            <CompactMetricCard label="Audio Mins" value={engagement.audioUsage} icon={<Headphones className="w-4 h-4" />} color="emerald" />
+            <CompactMetricCard label="DAU" value={formatValue(engagement?.dau)} icon={<Activity className="w-4 h-4" />} color="blue" />
+            <CompactMetricCard label="MAU" value={formatValue(engagement?.mau)} icon={<Users className="w-4 h-4" />} color="indigo" />
+            <CompactMetricCard label="Flashcards / User" value={Number(formatValue(engagement?.avgFlashcardsPerUser) || 0).toFixed(1)} icon={<BookOpen className="w-4 h-4" />} color="amber" />
+            <CompactMetricCard label="Audio Mins" value={formatValue(engagement?.audioUsage)} icon={<Headphones className="w-4 h-4" />} color="emerald" />
           </div>
         )}
       </div>
@@ -193,7 +210,7 @@ export default function StatisticsPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-50">
-                {flashcardStats?.slice(0, 10).map((item: FlashcardStatsData, idx: number) => (
+                {(Array.isArray(flashcardStats) ? flashcardStats : []).slice(0, 10).map((item: FlashcardStatsData, idx: number) => (
                   <tr key={idx} className="group hover:bg-gray-50/50 transition-colors">
                     <td className="px-8 py-5 font-semibold text-gray-700">
                       {new Date(item.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}
@@ -246,7 +263,10 @@ function PremiumMetricCard({ label, value, icon, color, description }: { label: 
       </div>
       <div className="space-y-1">
         <h3 className="text-4xl font-black text-gray-900 tracking-tight">
-          {typeof value === 'number' ? value.toLocaleString() : value}
+          {(() => {
+            const formatted = formatValue(value);
+            return typeof formatted === 'number' ? formatted.toLocaleString() : String(formatted ?? '');
+          })()}
         </h3>
         <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{label}</p>
         <p className="text-xs text-gray-300 font-medium mt-2">{description}</p>
@@ -271,7 +291,10 @@ function CompactMetricCard({ label, value, icon, color }: { label: string; value
       <div>
         <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{label}</p>
         <p className="text-xl font-black text-gray-900 tabular-nums">
-           {typeof value === 'number' ? value.toLocaleString() : value}
+           {(() => {
+             const formatted = formatValue(value);
+             return typeof formatted === 'number' ? formatted.toLocaleString() : String(formatted ?? '');
+           })()}
         </p>
       </div>
     </div>

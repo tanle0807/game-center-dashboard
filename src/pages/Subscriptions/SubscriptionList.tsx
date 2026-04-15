@@ -11,8 +11,8 @@ export default function SubscriptionListPage() {
 
   const { data, isLoading, error } = useSubscriptions(page, limit, statusFilter ? { status: statusFilter } : undefined)
 
-  const subscriptions = data?.data || []
-  const total = data?.total || 0
+  const subscriptions = data?.data || (Array.isArray(data) ? data : [])
+  const total = data?.total || (Array.isArray(data) ? data.length : 0)
 
   const columns: Column<any>[] = [
     {

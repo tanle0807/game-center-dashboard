@@ -107,11 +107,18 @@ export const subscriptionsApi = {
       planId?: string
     }
   ) => {
-    const response = await axios.get<ApiResponse<{ data: Subscription[]; total: number }>>(
+    const response = await axios.get<ApiResponse<Subscription[] | { data: Subscription[]; total: number }>>(
       '/dashboard/subscriptions',
       { params: { page, limit, ...filters } }
     )
-    return response.data.data
+    const result = response.data.data
+    if (Array.isArray(result)) {
+      return {
+        data: result,
+        total: result.length,
+      }
+    }
+    return result
   },
 
   // Invoices
@@ -123,10 +130,17 @@ export const subscriptionsApi = {
       subscriptionId?: string
     }
   ) => {
-    const response = await axios.get<ApiResponse<{ data: Invoice[]; total: number }>>(
+    const response = await axios.get<ApiResponse<Invoice[] | { data: Invoice[]; total: number }>>(
       '/dashboard/subscriptions/invoices',
       { params: { page, limit, ...filters } }
     )
-    return response.data.data
+    const result = response.data.data
+    if (Array.isArray(result)) {
+      return {
+        data: result,
+        total: result.length,
+      }
+    }
+    return result
   },
 }
