@@ -13,6 +13,18 @@ import ClientDetailPage from '@/pages/Clients/ClientDetailPage'
 import FlashcardListPage from '@/pages/Flashcards/FlashcardList'
 import FlashcardDetailPage from '@/pages/Flashcards/FlashcardDetailPage'
 import FlashcardReportsPage from '@/pages/Flashcards/FlashcardReports'
+import TopicListPage from '@/pages/Topics/TopicList'
+import CreateTopicPage from '@/pages/Topics/CreateTopicPage'
+import EditTopicPage from '@/pages/Topics/EditTopicPage'
+import ContentListPage from '@/pages/Content/ContentList'
+import CreateContentPage from '@/pages/Content/CreateContentPage'
+import EditContentPage from '@/pages/Content/EditContentPage'
+import StatisticsPage from '@/pages/Statistics/StatisticsPage'
+import PlanListPage from '@/pages/Subscriptions/PlanList'
+import SubscriptionListPage from '@/pages/Subscriptions/SubscriptionList'
+import InvoiceListPage from '@/pages/Subscriptions/InvoiceList'
+import NotificationsPage from '@/pages/Notifications/NotificationsPage'
+import AppConfigPage from '@/pages/AppConfig/AppConfigPage'
 
 const queryClient = new QueryClient()
 
@@ -49,6 +61,30 @@ export default function App() {
             <Route path="flashcards" element={<FlashcardListPage />} />
             <Route path="flashcards/:id" element={<FlashcardDetailPage />} />
             <Route path="flashcards/reports" element={<FlashcardReportsPage />} />
+
+            {/* Topics Module Routes */}
+            <Route path="topics" element={<TopicListPage />} />
+            <Route path="topics/create" element={<CreateTopicPage />} />
+            <Route path="topics/:topicId/edit" element={<EditTopicPage />} />
+
+            {/* Content Module Routes */}
+            <Route path="content" element={<ContentListPage />} />
+            <Route path="content/create" element={<CreateContentPage />} />
+            <Route path="content/:contentId/edit" element={<EditContentPage />} />
+
+            {/* Statistics Module Routes */}
+            <Route path="statistics" element={<StatisticsPage />} />
+
+            {/* Subscriptions Module Routes */}
+            <Route path="subscriptions/plans" element={<PlanListPage />} />
+            <Route path="subscriptions" element={<SubscriptionListPage />} />
+            <Route path="subscriptions/invoices" element={<InvoiceListPage />} />
+
+            {/* Notifications Module Routes */}
+            <Route path="notifications" element={<NotificationsPage />} />
+
+            {/* App Config Module Routes */}
+            <Route path="app-config" element={<AppConfigPage />} />
           </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />

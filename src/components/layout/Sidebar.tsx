@@ -1,5 +1,21 @@
 import { NavLink } from 'react-router-dom'
-import { LayoutDashboard, Users, UserCheck, ChevronRight, X, Layers, Flag } from 'lucide-react'
+import {
+  LayoutDashboard,
+  Users,
+  UserCheck,
+  ChevronRight,
+  X,
+  Layers,
+  Flag,
+  BookOpen,
+  FileText,
+  BarChart2,
+  CreditCard,
+  Package,
+  Receipt,
+  Bell,
+  Settings,
+} from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
@@ -8,6 +24,14 @@ const NAV_ITEMS = [
   { label: 'Clients Management', icon: UserCheck, to: '/dashboard/clients', end: false },
   { label: 'Flashcards', icon: Layers, to: '/dashboard/flashcards', end: false },
   { label: 'Flashcard Reports', icon: Flag, to: '/dashboard/flashcards/reports', end: false },
+  { label: 'Topics', icon: BookOpen, to: '/dashboard/topics', end: false },
+  { label: 'Content', icon: FileText, to: '/dashboard/content', end: false },
+  { label: 'Statistics', icon: BarChart2, to: '/dashboard/statistics', end: true },
+  { label: 'Plans', icon: CreditCard, to: '/dashboard/subscriptions/plans', end: false },
+  { label: 'Subscriptions', icon: Package, to: '/dashboard/subscriptions', end: false },
+  { label: 'Invoices', icon: Receipt, to: '/dashboard/subscriptions/invoices', end: false },
+  { label: 'Notifications', icon: Bell, to: '/dashboard/notifications', end: true },
+  { label: 'App Config', icon: Settings, to: '/dashboard/app-config', end: true },
 ]
 
 interface SidebarProps {

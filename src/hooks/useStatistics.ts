@@ -1,0 +1,52 @@
+import { useQuery } from '@tanstack/react-query'
+import { statisticsApi } from '@/api'
+
+// Get overview statistics
+export function useOverview() {
+  return useQuery({
+    queryKey: ['statistics', 'overview'],
+    queryFn: async () => {
+      return await statisticsApi.getOverview()
+    },
+  })
+}
+
+// Get user growth data
+export function useUserGrowth(days: 7 | 30 | 90 = 30) {
+  return useQuery({
+    queryKey: ['statistics', 'userGrowth', days],
+    queryFn: async () => {
+      return await statisticsApi.getUserGrowth(days)
+    },
+  })
+}
+
+// Get flashcard statistics
+export function useFlashcardStats(days: 7 | 30 | 90 = 30) {
+  return useQuery({
+    queryKey: ['statistics', 'flashcardStats', days],
+    queryFn: async () => {
+      return await statisticsApi.getFlashcardStats(days)
+    },
+  })
+}
+
+// Get subscription statistics
+export function useSubscriptionStats() {
+  return useQuery({
+    queryKey: ['statistics', 'subscriptionStats'],
+    queryFn: async () => {
+      return await statisticsApi.getSubscriptionStats()
+    },
+  })
+}
+
+// Get engagement statistics
+export function useEngagement() {
+  return useQuery({
+    queryKey: ['statistics', 'engagement'],
+    queryFn: async () => {
+      return await statisticsApi.getEngagement()
+    },
+  })
+}
