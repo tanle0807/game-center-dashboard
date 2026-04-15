@@ -32,11 +32,11 @@ export function useFlashcardStats(days: -1 | 7 | 30 | 90 = 30) {
 }
 
 // Get subscription statistics
-export function useSubscriptionStats() {
+export function useSubscriptionStats(days: -1 | 7 | 30 | 90 = 30) {
   return useQuery({
-    queryKey: ['statistics', 'subscriptionStats'],
+    queryKey: ['statistics', 'subscriptionStats', days],
     queryFn: async () => {
-      return await statisticsApi.getSubscriptionStats()
+      return await statisticsApi.getSubscriptionStats(days)
     },
   })
 }

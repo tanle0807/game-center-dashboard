@@ -47,10 +47,14 @@ export interface SubscriptionStatsData {
   activeCount: number
 }
 
+export interface RevenueData {
+  currency: string
+  total: number
+}
+
 export interface SubscriptionStatsResponse {
   byPlan: SubscriptionStatsData[]
-  monthlyRevenue: number
-  currency: string
+  revenues: RevenueData[]
 }
 
 export interface AudioUsageData {
@@ -90,9 +94,10 @@ export const statisticsApi = {
     return response.data.data
   },
 
-  getSubscriptionStats: async () => {
+  getSubscriptionStats: async (days: -1 | 7 | 30 | 90 = 30) => {
     const response = await axios.get<ApiResponse<SubscriptionStatsResponse>>(
-      '/dashboard/statistics/subscription-stats'
+      '/dashboard/statistics/subscription-stats',
+      { params: { days } }
     )
     return response.data.data
   },
