@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -31,6 +31,22 @@ export function DetailPageLayout({
 }: DetailPageLayoutProps) {
   const navigate = useNavigate()
 
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Only navigate back if no input/textarea is focused
+      const target = e.target as HTMLElement
+      const isInput = target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable
+      
+      if (e.key === 'Escape' && !isInput) {
+        navigate(backTo)
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [navigate, backTo])
+
+
   return (
     <div className={cn('p-8', className)}>
       {/* ── Header ────────────────────────────────── */}
@@ -52,8 +68,13 @@ export function DetailPageLayout({
 
       {/* ── Body: 8 : 2 grid ──────────────────────── */}
       <div className="grid grid-cols-10 gap-6 items-start">
-        {/* Main content — 8 columns */}
-        <div className="col-span-10 lg:col-span-8 space-y-6">{children}</div>
+        {/* Main content — 8 columns if actions exist, 10 columns otherwise */}
+        <div className={cn(
+          "col-span-10 space-y-6",
+          actions ? "lg:col-span-8" : "lg:col-span-10"
+        )}>
+          {children}
+        </div>
 
         {/* Actions sidebar — 2 columns */}
         {actions && (

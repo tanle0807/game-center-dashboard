@@ -25,11 +25,27 @@ export interface UpdateContentRequest {
 
 export const contentApi = {
   list: async (page = 1, limit = 20) => {
-    const response = await axios.get<ApiResponse<{ data: Content[]; total: number }>>(
+    const response = await axios.get<ApiResponse<Content[] | { data: Content[]; total: number }> | Content[]>(
       '/dashboard/content',
       { params: { page, limit } }
     )
-    return response.data.data
+    
+    // Handle if response.data is the array directly
+    if (Array.isArray(response.data)) {
+      return {
+        data: response.data,
+        total: response.data.length,
+      }
+    }
+
+    const result = response.data.data
+    if (Array.isArray(result)) {
+      return {
+        data: result,
+        total: result.length,
+      }
+    }
+    return result
   },
 
   getById: async (contentId: string) => {

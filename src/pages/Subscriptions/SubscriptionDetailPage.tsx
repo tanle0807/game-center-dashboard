@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useSubscription } from '@/hooks/useSubscriptions'
 import { DetailPageLayout, DetailSection, DetailField } from '@/components/DetailPageLayout'
@@ -11,6 +11,21 @@ export default function SubscriptionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
   const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
+
+  // Handle Esc to close popup first
+  useEffect(() => {
+    if (!selectedInvoice) return
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSelectedInvoice(null)
+        e.stopImmediatePropagation()
+      }
+    }
+
+    window.addEventListener('keydown', handleKeyDown, true)
+    return () => window.removeEventListener('keydown', handleKeyDown, true)
+  }, [selectedInvoice])
 
   const { data: subscription, isLoading, error } = useSubscription(id || '')
 
@@ -53,31 +68,36 @@ export default function SubscriptionDetailPage() {
 
   const invoiceColumns: Column<Invoice>[] = [
     {
+      header: 'Invoice ID',
+      cell: (inv) => <span className="font-mono text-[10px] text-gray-500">{inv._id}</span>,
+    },
+    {
+      header: 'Provider ID',
+      cell: (inv) => <span className="font-mono text-[10px] text-gray-400">{inv.providerInvoiceId}</span>,
+    },
+    {
+      header: 'Billing Reason',
+      cell: (inv) => <Badge variant="success">{inv.billingReason}</Badge>,
+    },
+    {
       header: 'Amount',
-      cell: (inv) => formatCurrency(inv.amount, inv.currency),
+      cell: (inv) => (
+        <span className="font-bold text-blue-600">
+          {formatCurrency(inv.amount, inv.currency)}
+        </span>
+      ),
     },
     {
       header: 'Status',
       cell: (inv) => (
         <Badge variant={inv.status === 'paid' ? 'success' : inv.status === 'pending' ? 'warning' : 'danger'}>
-          {inv.status}
+          {inv.status.toUpperCase()}
         </Badge>
       ),
     },
     {
-      header: 'Created At',
-      cell: (inv) => formatDate(inv.createdAt),
-    },
-    {
-      header: 'Actions',
-      cell: (inv) => (
-        <button
-          onClick={() => setSelectedInvoice(inv)}
-          className="text-blue-600 hover:text-blue-800 font-semibold text-sm"
-        >
-          View Full Info
-        </button>
-      ),
+      header: 'Paid At',
+      cell: (inv) => formatDate(inv.paidAt),
     },
   ]
 
@@ -196,8 +216,8 @@ export default function SubscriptionDetailPage() {
           )}
         </DetailSection>
 
-        {/* Plan Details & Features */}
-        {subscription.planId && (
+        {/* Plan Details & Features - Hidden for now, will be re-enabled later */}
+        {/* {subscription.planId && (
           <DetailSection title="Plan & Features">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               <div>
@@ -227,7 +247,7 @@ export default function SubscriptionDetailPage() {
               </div>
             </div>
           </DetailSection>
-        )}
+        )} */}
 
         {/* Invoices */}
         <DetailSection title="Invoice History">
@@ -236,6 +256,7 @@ export default function SubscriptionDetailPage() {
             data={subscription.invoices || []}
             isLoading={false}
             emptyMessage="No invoices found for this subscription"
+            onRowClick={(inv) => setSelectedInvoice(inv)}
           />
         </DetailSection>
       </DetailPageLayout>
