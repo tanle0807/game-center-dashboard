@@ -9,7 +9,10 @@ import {
 import { UserGrowthData, FlashcardStatsData, SubscriptionStatsData } from '@/api'
 import { cn } from '@/lib/utils'
 import { Badge } from '@/components/Badge'
-import { TrendingUp, Users, BookOpen, CreditCard, Calendar, Activity, Zap, Headphones } from 'lucide-react'
+import { 
+  TrendingUp, Users, BookOpen, CreditCard, Calendar, Activity, 
+  Zap, Headphones, Trash2, ShieldAlert, Archive, CheckCircle2, Clock, XCircle 
+} from 'lucide-react'
 
 type DateRange = 7 | 30 | 90
 
@@ -59,64 +62,165 @@ export default function StatisticsPage() {
 
   return (
     <div className="p-8 space-y-12 max-w-7xl mx-auto">
+      {/* Comprehensive Overview - Grouped View */}
+      {overview && (
+        <div className="space-y-12">
+          {/* User Ecosystem - Grouped Card */}
+          <div className="space-y-6">
+            <div className="flex items-center gap-2 px-1">
+              <Users className="w-5 h-5 text-blue-500" />
+              <h2 className="text-xl font-bold text-gray-800 uppercase tracking-tight">User Insights</h2>
+            </div>
+            
+            <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col xl:flex-row gap-12 items-center">
+              <div className="flex-shrink-0 text-center xl:text-left space-y-4 xl:border-r xl:border-gray-100 xl:pr-16">
+                <div className="inline-flex p-5 rounded-3xl bg-blue-50 text-blue-600 mb-2">
+                  <Users className="w-8 h-8" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-1">Total Community</p>
+                  <p className="text-7xl font-black text-gray-900 tabular-nums leading-none">
+                    {overview.users.total.toLocaleString()}
+                  </p>
+                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-3 flex items-center justify-center xl:justify-start gap-2">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Registered Accounts
+                  </p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-12 gap-y-10 flex-grow w-full">
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-gray-900 tabular-nums">{overview.users.active.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" /> Active
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-gray-900 tabular-nums">{overview.users.activeSubscribers.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-indigo-500" /> Subscribers
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-rose-600 tabular-nums">{overview.users.suspended.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-rose-500" /> Suspended
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-gray-400 tabular-nums">{overview.users.deleted.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <Trash2 className="w-3 h-3" /> Deleted
+                  </p>
+                </div>
+                
+                {/* Growth Metrics */}
+                <div className="space-y-2">
+                   <p className="text-4xl font-black text-amber-500 tabular-nums">{overview.newUsersToday.toLocaleString()}</p>
+                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                     <Zap className="w-3 h-3" /> Today
+                   </p>
+                </div>
+                <div className="space-y-2">
+                   <p className="text-4xl font-black text-blue-500 tabular-nums">{overview.newUsersThisWeek.toLocaleString()}</p>
+                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                     <Calendar className="w-3 h-3" /> This Week
+                   </p>
+                </div>
+                <div className="space-y-2">
+                   <p className="text-4xl font-black text-indigo-500 tabular-nums">{overview.newUsersThisMonth.toLocaleString()}</p>
+                   <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                     <TrendingUp className="w-3 h-3" /> This Month
+                   </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Flashcard Ecosystem - Grouped Card */}
+          <div className="space-y-6">
+            <div className="flex items-center gap-2 px-1">
+              <BookOpen className="w-5 h-5 text-indigo-500" />
+              <h2 className="text-xl font-bold text-gray-800 uppercase tracking-tight">Flashcard Ecosystem</h2>
+            </div>
+            
+            <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm hover:shadow-xl transition-all duration-500 flex flex-col xl:flex-row gap-12 items-center">
+              <div className="flex-shrink-0 text-center xl:text-left space-y-4 xl:border-r xl:border-gray-100 xl:pr-16">
+                <div className="inline-flex p-5 rounded-3xl bg-indigo-50 text-indigo-600 mb-2">
+                  <BookOpen className="w-8 h-8" />
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-gray-400 uppercase tracking-widest mb-1">Knowledge Vault</p>
+                  <p className="text-7xl font-black text-gray-900 tabular-nums leading-none">
+                    {overview.flashcards.total.toLocaleString()}
+                  </p>
+                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-3">Total Cards Created</p>
+                </div>
+              </div>
+              
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-12 gap-y-10 flex-grow w-full">
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-gray-900 tabular-nums">{overview.flashcards.active.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3 h-3 text-emerald-500" /> Active
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-amber-500 tabular-nums">{overview.flashcards.inProgress.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <Clock className="w-3 h-3" /> In Progress
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-rose-500 tabular-nums">{overview.flashcards.error.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <XCircle className="w-3 h-3" /> Errors
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-blue-500 tabular-nums">{overview.flashcards.archived.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <Archive className="w-3 h-3" /> Archived
+                  </p>
+                </div>
+                <div className="space-y-2">
+                  <p className="text-4xl font-black text-gray-400 tabular-nums">{overview.flashcards.deleted.toLocaleString()}</p>
+                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-1.5">
+                    <Trash2 className="w-3 h-3" /> Deleted
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="space-y-8 pt-4 border-t border-gray-100 text-center">
         <div>
-          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900">Analytics</h1>
+          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900">Analytics Insights</h1>
           <p className="text-gray-500 mt-2 font-medium">Real-time performance monitoring and user growth insights.</p>
         </div>
         
-        <div className="inline-flex bg-gray-100 p-1.5 rounded-2xl shadow-inner self-start">
-          {[7, 30, 90].map((days) => (
-            <button
-              key={days}
-              onClick={() => setDateRange(days as DateRange)}
-              className={cn(
-                'px-6 py-2 rounded-xl text-sm font-bold transition-all duration-200',
-                dateRange === days
-                  ? 'bg-white text-gray-900 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-700'
-              )}
-            >
-              Last {days}D
-            </button>
-          ))}
+        <div className="flex justify-center">
+          <div className="inline-flex bg-gray-100 p-1.5 rounded-2xl shadow-inner">
+            {[7, 30, 90].map((days) => (
+              <button
+                key={days}
+                onClick={() => setDateRange(days as DateRange)}
+                className={cn(
+                  'px-6 py-2 rounded-xl text-sm font-bold transition-all duration-200',
+                  dateRange === days
+                    ? 'bg-white text-gray-900 shadow-sm'
+                    : 'text-gray-500 hover:text-gray-700'
+                )}
+              >
+                Last {days}D
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-
-      {/* Primary Metrics Grid */}
-      {overview && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <PremiumMetricCard 
-            label="Total Community" 
-            value={formatValue(overview.totalUsers)} 
-            icon={<Users className="w-5 h-5" />} 
-            color="blue"
-            description="All registered users"
-          />
-          <PremiumMetricCard 
-            label="Flashcard Vault" 
-            value={formatValue(overview.totalFlashcards)} 
-            icon={<BookOpen className="w-5 h-5" />} 
-            color="indigo"
-            description="Knowledge bits created"
-          />
-          <PremiumMetricCard 
-            label="Premium Pulse" 
-            value={formatValue(overview.activeSubscribers)} 
-            icon={<CreditCard className="w-5 h-5" />} 
-            color="emerald"
-            description="Active paid users"
-          />
-          <PremiumMetricCard 
-            label="Daily Velocity" 
-            value={formatValue(overview.newSignupsToday)} 
-            icon={<TrendingUp className="w-5 h-5" />} 
-            color="amber"
-            description="New signups discovered today"
-          />
-        </div>
-      )}
 
       {/* Main Content Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
@@ -245,57 +349,33 @@ export default function StatisticsPage() {
   )
 }
 
-function PremiumMetricCard({ label, value, icon, color, description }: { label: string; value: string | number; icon: React.ReactNode; color: string; description: string }) {
-  const colorClasses: Record<string, string> = {
-    blue: 'bg-blue-50 text-blue-600',
-    indigo: 'bg-indigo-50 text-indigo-600',
-    emerald: 'bg-emerald-50 text-emerald-600',
-    amber: 'bg-amber-50 text-amber-600',
-    rose: 'bg-rose-50 text-rose-600',
-  }
-
-  return (
-    <div className="bg-white rounded-[2rem] border border-gray-100 p-8 shadow-sm hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 group">
-      <div className="flex items-center justify-between mb-8">
-        <div className={cn("p-4 rounded-2xl transition-transform group-hover:scale-110 duration-300", colorClasses[color])}>
-           {icon}
-        </div>
-      </div>
-      <div className="space-y-1">
-        <h3 className="text-4xl font-black text-gray-900 tracking-tight">
-          {(() => {
-            const formatted = formatValue(value);
-            return typeof formatted === 'number' ? formatted.toLocaleString() : String(formatted ?? '');
-          })()}
-        </h3>
-        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{label}</p>
-        <p className="text-xs text-gray-300 font-medium mt-2">{description}</p>
-      </div>
-    </div>
-  )
-}
-
 function CompactMetricCard({ label, value, icon, color }: { label: string; value: string | number; icon: React.ReactNode; color: string }) {
   const colorClasses: Record<string, string> = {
     blue: 'text-blue-500',
     indigo: 'text-indigo-500',
     emerald: 'text-emerald-500',
     amber: 'text-amber-500',
+    rose: 'text-rose-500',
   }
 
   return (
-    <div className="bg-white rounded-3xl border border-gray-100 p-6 flex items-center gap-5 shadow-sm">
-      <div className={cn("p-3 rounded-xl bg-gray-50", colorClasses[color])}>
-        {icon}
+    <div className="bg-white rounded-3xl border border-gray-100 p-6 flex items-center justify-between shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex items-center gap-4">
+        <div className={cn("p-3 rounded-2xl bg-gray-50", colorClasses[color])}>
+          {icon}
+        </div>
+        <div>
+          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{label}</p>
+          <p className="text-2xl font-black text-gray-900 tabular-nums leading-none mt-1">
+             {(() => {
+               const formatted = formatValue(value);
+               return typeof formatted === 'number' ? formatted.toLocaleString() : String(formatted ?? '');
+             })()}
+          </p>
+        </div>
       </div>
-      <div>
-        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{label}</p>
-        <p className="text-xl font-black text-gray-900 tabular-nums">
-           {(() => {
-             const formatted = formatValue(value);
-             return typeof formatted === 'number' ? formatted.toLocaleString() : String(formatted ?? '');
-           })()}
-        </p>
+      <div className="w-12 h-1 bg-gray-50 rounded-full overflow-hidden">
+        <div className={cn("h-full transition-all duration-1000", colorClasses[color].replace('text-', 'bg-'))} style={{ width: '60%' }} />
       </div>
     </div>
   )

@@ -2,10 +2,24 @@ import axios from './axios'
 import { ApiResponse } from '@/types'
 
 export interface Overview {
-  totalUsers: number
-  totalFlashcards: number
-  activeSubscribers: number
-  newSignupsToday: number
+  users: {
+    total: number
+    active: number
+    suspended: number
+    deleted: number
+    activeSubscribers: number
+  }
+  flashcards: {
+    total: number
+    active: number
+    inProgress: number
+    error: number
+    archived: number
+    deleted: number
+  }
+  newUsersToday: number
+  newUsersThisWeek: number
+  newUsersThisMonth: number
 }
 
 export interface UserGrowthData {
