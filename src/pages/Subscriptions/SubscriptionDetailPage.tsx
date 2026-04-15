@@ -1,14 +1,18 @@
+import { useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useSubscription } from '@/hooks/useSubscriptions'
-import { DetailPageLayout, DetailSection, DetailField, ActionsCard } from '@/components/DetailPageLayout'
+import { DetailPageLayout, DetailSection, DetailField } from '@/components/DetailPageLayout'
 import { Badge } from '@/components/Badge'
-import { Link } from 'react-router-dom'
+import { DataTable, Column } from '@/components/DataTable'
+import { Invoice } from '@/api'
+import { X } from 'lucide-react'
 
 export default function SubscriptionDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null)
 
-  const { data: sub, isLoading, error } = useSubscription(id || '')
+  const { data: subscription, isLoading, error } = useSubscription(id || '')
 
   if (!id) return <div className="p-8 text-red-600">Invalid subscription ID</div>
 
@@ -22,150 +26,318 @@ export default function SubscriptionDetailPage() {
     )
   }
 
-  if (isLoading || !sub) return <div className="p-8 text-center">Loading subscription details...</div>
+  if (isLoading || !subscription) return <div className="p-8 text-center">Loading subscription details...</div>
+
+  const statusVariant =
+    subscription.status === 'active' ? 'success' :
+      subscription.status === 'trialing' ? 'info' :
+        subscription.status === 'past_due' ? 'warning' :
+          subscription.status === 'canceled' ? 'danger' : 'default'
+
+  const formatDate = (timestamp: number | string | undefined | null) => {
+    if (!timestamp) return '-'
+    const date = new Date(timestamp)
+    return date.toLocaleString('vi-VN')
+  }
 
   const formatCurrency = (amount: number, currency: string) => {
     let displayAmount = amount
     if (currency === 'VND' && amount > 1000000) {
       displayAmount = amount / 1000
     }
-    
     return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
       currency: currency,
     }).format(displayAmount)
   }
 
-  let statusVariant: any = 'default'
-  switch (sub.status) {
-    case 'active': statusVariant = 'success'; break
-    case 'trialing': statusVariant = 'info'; break
-    case 'past_due': statusVariant = 'warning'; break
-    case 'canceled': statusVariant = 'danger'; break
-    default: statusVariant = 'default'; break
-  }
+  const invoiceColumns: Column<Invoice>[] = [
+    {
+      header: 'Amount',
+      cell: (inv) => formatCurrency(inv.amount, inv.currency),
+    },
+    {
+      header: 'Status',
+      cell: (inv) => (
+        <Badge variant={inv.status === 'paid' ? 'success' : inv.status === 'pending' ? 'warning' : 'danger'}>
+          {inv.status}
+        </Badge>
+      ),
+    },
+    {
+      header: 'Created At',
+      cell: (inv) => formatDate(inv.createdAt),
+    },
+    {
+      header: 'Actions',
+      cell: (inv) => (
+        <button
+          onClick={() => setSelectedInvoice(inv)}
+          className="text-blue-600 hover:text-blue-800 font-semibold text-sm"
+        >
+          View Full Info
+        </button>
+      ),
+    },
+  ]
+
+  const trans = subscription.latestTransactionInfo
 
   return (
-    <DetailPageLayout
-      title="Subscription Detail"
-      backTo="/dashboard/subscriptions"
-      headerExtra={<Badge variant={statusVariant}>{sub.status}</Badge>}
-      actions={
-        <ActionsCard
-          footer={
-            <>
-              <p>Created: {new Date(sub.createdAt).toLocaleString()}</p>
-              <p>Updated: {new Date(sub.updatedAt).toLocaleString()}</p>
-            </>
-          }
-        >
-          <button
-            onClick={() => {/* Implement refresh or sync if needed */}}
-            className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
-          >
-            Refresh Status
-          </button>
-        </ActionsCard>
-      }
-    >
-      <DetailSection title="Subscription Information">
-        <div className="grid grid-cols-2 gap-6">
-          <DetailField label="Subscription ID">
-            <span className="font-mono text-sm">{sub._id}</span>
-          </DetailField>
-          <DetailField label="Provider">
-            <span className="capitalize">{sub.provider}</span>
-          </DetailField>
-          <DetailField label="Provider Reference ID">
-            <span className="font-mono text-sm">{sub.providerRefId}</span>
-          </DetailField>
-          <DetailField label="Original Transaction ID">
-            <span className="font-mono text-sm">{sub.latestTransactionInfo?.originalTransactionId || '-'}</span>
-          </DetailField>
-          <DetailField label="Status">
-            <Badge variant={statusVariant}>{sub.status}</Badge>
-          </DetailField>
-          <DetailField label="Environment">
-            <Badge variant={sub.appleEnvironment === 'sandbox' ? 'warning' : 'info'}>
-              {sub.appleEnvironment || 'production'}
-            </Badge>
-          </DetailField>
-        </div>
-      </DetailSection>
+    <>
+      <DetailPageLayout
+        title={`Subscription Detail`}
+        backTo="/dashboard/subscriptions"
+        headerExtra={<Badge variant={statusVariant}>{subscription.status.toUpperCase()}</Badge>}
+      >
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Subscription Info */}
+          <DetailSection title="Subscription Overview">
+            <div className="grid grid-cols-2 gap-4">
+              <DetailField label="ID">
+                <span className="font-mono text-xs">{subscription._id}</span>
+              </DetailField>
+              <DetailField label="Provider">
+                <Badge variant="info">{subscription.provider}</Badge>
+              </DetailField>
+              <DetailField label="Current Period Start">{formatDate(subscription.currentPeriodStart)}</DetailField>
+              <DetailField label="Current Period End">{formatDate(subscription.currentPeriodEnd)}</DetailField>
+              <DetailField label="Cancel At End">
+                {subscription.cancelAtPeriodEnd ? (
+                  <Badge variant="warning">Yes</Badge>
+                ) : (
+                  <Badge variant="success">No</Badge>
+                )}
+              </DetailField>
+              {subscription.canceledAt && (
+                <DetailField label="Canceled At">{formatDate(subscription.canceledAt)}</DetailField>
+              )}
+              <DetailField label="Apple Environment">
+                <Badge variant={subscription.appleEnvironment === 'sandbox' ? 'warning' : 'info'}>
+                  {subscription.appleEnvironment || 'production'}
+                </Badge>
+              </DetailField>
+            </div>
+          </DetailSection>
 
-      <DetailSection title="User & Plan">
-        <div className="grid grid-cols-2 gap-6">
-          <DetailField label="User">
-            <Link 
-              to={`/dashboard/users/${sub.userId?._id}`}
-              className="text-blue-600 hover:underline font-medium"
+          {/* Client Info */}
+          <DetailSection title="Client Information">
+            <div className="flex items-center gap-4 mb-4">
+              <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg">
+                {subscription.userId?.avatarId?.name?.[0] || 'C'}
+              </div>
+              <div>
+                <div className="font-bold text-gray-900">
+                  {subscription.userId?.avatarId?.name} {subscription.userId?.nicknameId?.name}
+                </div>
+                <div className="text-sm text-gray-500">{subscription.userId?.email}</div>
+              </div>
+            </div>
+            <button
+              onClick={() => navigate(`/dashboard/clients/${subscription.userId?._id}`)}
+              className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
             >
-              {sub.userId?.avatarId?.name} {sub.userId?.nicknameId?.name} ({sub.userId?.email})
-            </Link>
-          </DetailField>
-          <DetailField label="Plan">
-            <span className="font-semibold text-gray-900 capitalize">{sub.planId?.displayName || sub.planId?.name}</span>
-          </DetailField>
-          <DetailField label="Period Start">
-            {new Date(sub.currentPeriodStart).toLocaleString('vi-VN')}
-          </DetailField>
-          <DetailField label="Period End">
-            <div className="flex items-center gap-2">
-              {new Date(sub.currentPeriodEnd).toLocaleString('vi-VN')}
-              {sub.cancelAtPeriodEnd && (
-                <Badge variant="warning">Cancels at end</Badge>
+              View Client Profile →
+            </button>
+          </DetailSection>
+        </div>
+
+        {/* Latest Transaction Info - Showing ALL requested fields */}
+        <DetailSection title="Latest Transaction Info (Apple/Store Detailed)">
+          {!trans ? (
+            <div className="text-gray-500 italic">No detailed transaction info available</div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
+              <DetailField label="Transaction ID">
+                <span className="font-mono text-xs">{trans.transactionId}</span>
+              </DetailField>
+              <DetailField label="Original Transaction ID">
+                <span className="font-mono text-xs">{trans.originalTransactionId}</span>
+              </DetailField>
+              <DetailField label="Web Order Line Item ID">
+                <span className="font-mono text-xs text-gray-400">{trans.webOrderLineItemId || '-'}</span>
+              </DetailField>
+              <DetailField label="Bundle ID">{trans.bundleId}</DetailField>
+              <DetailField label="Product ID">{trans.productId}</DetailField>
+              <DetailField label="Group Identifier">{trans.subscriptionGroupIdentifier}</DetailField>
+              <DetailField label="Purchase Date">{formatDate(trans.purchaseDate)}</DetailField>
+              <DetailField label="Original Purchase Date">{formatDate(trans.originalPurchaseDate)}</DetailField>
+              <DetailField label="Expires Date">{formatDate(trans.expiresDate)}</DetailField>
+              <DetailField label="Quantity">{trans.quantity}</DetailField>
+              <DetailField label="Type">{trans.type}</DetailField>
+              <DetailField label="Ownership Type">{trans.inAppOwnershipType}</DetailField>
+              <DetailField label="Environment">
+                <Badge variant={trans.environment === 'Sandbox' ? 'warning' : 'info'}>{trans.environment}</Badge>
+              </DetailField>
+              <DetailField label="Transaction Reason">{trans.transactionReason}</DetailField>
+              <DetailField label="Storefront">{trans.storefront}</DetailField>
+              <DetailField label="Storefront ID">{trans.storefrontId}</DetailField>
+              <DetailField label="App Transaction ID">
+                <span className="font-mono text-xs text-gray-400">{trans.appTransactionId || '-'}</span>
+              </DetailField>
+              <DetailField label="Price (Raw)">{trans.price}</DetailField>
+              <DetailField label="Currency">{trans.currency}</DetailField>
+              <DetailField label="Display Price">{formatCurrency(trans.price, trans.currency)}</DetailField>
+              <DetailField label="Signed Date">{formatDate(trans.signedDate)}</DetailField>
+
+              <div className="col-span-1 md:col-span-2 lg:col-span-3 pt-2">
+                <DetailField label="Device Verification">
+                  <div className="text-[10px] font-mono break-all bg-gray-50 p-2 rounded border border-gray-100 text-gray-500 select-all">
+                    {trans.deviceVerification}
+                  </div>
+                </DetailField>
+              </div>
+              <div className="col-span-1 md:col-span-2 lg:col-span-3">
+                <DetailField label="Device Verification Nonce">
+                  <span className="font-mono text-xs text-gray-400">{trans.deviceVerificationNonce}</span>
+                </DetailField>
+              </div>
+            </div>
+          )}
+        </DetailSection>
+
+        {/* Plan Details & Features */}
+        {subscription.planId && (
+          <DetailSection title="Plan & Features">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div>
+                <div className="text-lg font-bold text-gray-900 mb-2">{subscription.planId.displayName}</div>
+                <div className="text-2xl font-black text-blue-600 mb-4">
+                  {formatCurrency(subscription.planId.price, subscription.planId.currency)}
+                </div>
+                <Badge variant={subscription.planId.isActive ? 'success' : 'danger'}>
+                  {subscription.planId.isActive ? 'ACTIVE PLAN' : 'INACTIVE PLAN'}
+                </Badge>
+              </div>
+
+              <div className="space-y-3">
+                <h4 className="text-xs font-bold text-gray-400 uppercase tracking-tighter">Entitlements / Features</h4>
+                {subscription.planFeatures && subscription.planFeatures.length > 0 ? (
+                  <div className="bg-blue-50/50 rounded-lg p-3 space-y-2">
+                    {subscription.planFeatures.map((feat: any) => (
+                      <div key={feat._id} className="flex justify-between items-center text-sm">
+                        <span className="text-gray-600 font-medium">{feat.featureKey}</span>
+                        <span className="font-bold text-blue-700">{feat.featureValue}</span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-sm text-gray-400 italic">No specific features defined for this plan.</div>
+                )}
+              </div>
+            </div>
+          </DetailSection>
+        )}
+
+        {/* Invoices */}
+        <DetailSection title="Invoice History">
+          <DataTable
+            columns={invoiceColumns}
+            data={subscription.invoices || []}
+            isLoading={false}
+            emptyMessage="No invoices found for this subscription"
+          />
+        </DetailSection>
+      </DetailPageLayout>
+
+      {/* Invoice Detail Modal */}
+      {selectedInvoice && (
+        <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50 p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto relative">
+            {/* Modal Header */}
+            <div className="sticky top-0 bg-white px-8 py-6 border-b flex items-center justify-between z-10">
+              <div className="flex items-center gap-3">
+                <h3 className="text-xl font-bold text-gray-900">Invoice Details</h3>
+                <Badge variant={selectedInvoice.status === 'paid' ? 'success' : 'danger'}>
+                  {selectedInvoice.status.toUpperCase()}
+                </Badge>
+              </div>
+              <button
+                onClick={() => setSelectedInvoice(null)}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <X className="w-5 h-5 text-gray-500" />
+              </button>
+            </div>
+
+            {/* Modal Content */}
+            <div className="p-8 space-y-8">
+              {/* Basic Info */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <DetailField label="Invoice ID">
+                  <span className="font-mono text-xs">{selectedInvoice._id}</span>
+                </DetailField>
+                <DetailField label="Provider Invoice ID">
+                  <span className="font-mono text-xs">{selectedInvoice.providerInvoiceId}</span>
+                </DetailField>
+                <DetailField label="Billing Reason">
+                  <Badge variant="success">{selectedInvoice.billingReason}</Badge>
+                </DetailField>
+                <DetailField label="Amount">
+                  <span className="text-lg font-bold text-blue-600">{formatCurrency(selectedInvoice.amount, selectedInvoice.currency)}</span>
+                </DetailField>
+                <DetailField label="Currency">{selectedInvoice.currency}</DetailField>
+                <DetailField label="Paid At">{formatDate(selectedInvoice.paidAt)}</DetailField>
+              </div>
+
+              <div className="border-t pt-8">
+                <h4 className="text-sm font-bold text-gray-400 uppercase mb-4 tracking-wider">Technical Technical Logs (Apple StoreKit)</h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-4">
+                  <DetailField label="Transaction ID">
+                    <span className="font-mono text-xs">{selectedInvoice.providerInvoiceId}</span>
+                  </DetailField>
+                  <DetailField label="Original Transaction ID">
+                    <span className="font-mono text-xs">{selectedInvoice.originalTransactionId}</span>
+                  </DetailField>
+                  <DetailField label="Web Order Line Item ID">
+                    <span className="font-mono text-xs text-gray-400">{selectedInvoice.webOrderLineItemId || '-'}</span>
+                  </DetailField>
+                  <DetailField label="Bundle ID">{selectedInvoice.bundleId}</DetailField>
+                  <DetailField label="Product ID">{selectedInvoice.productId}</DetailField>
+                  <DetailField label="Purchase Date">{formatDate(selectedInvoice.purchaseDate)}</DetailField>
+                  <DetailField label="Expires Date">{formatDate(selectedInvoice.expiresDate)}</DetailField>
+                  <DetailField label="Transaction Type">{selectedInvoice.transactionType}</DetailField>
+                  <DetailField label="In-App Ownership Type">{selectedInvoice.inAppOwnershipType}</DetailField>
+                  <DetailField label="Environment">
+                    <Badge variant={selectedInvoice.environment === 'Sandbox' ? 'warning' : 'info'}>{selectedInvoice.environment}</Badge>
+                  </DetailField>
+                  <DetailField label="Transaction Reason">{selectedInvoice.transactionReason}</DetailField>
+                  <DetailField label="Storefront">{selectedInvoice.storefront}</DetailField>
+                  <DetailField label="App Transaction ID">
+                    <span className="font-mono text-xs text-gray-400">{selectedInvoice.appTransactionId || '-'}</span>
+                  </DetailField>
+                  <DetailField label="Signed Date">{formatDate(selectedInvoice.signedDate)}</DetailField>
+                </div>
+              </div>
+
+              {selectedInvoice.deviceVerification && (
+                <div className="border-t pt-8">
+                  <DetailField label="Device Verification Payload">
+                    <div className="mt-2 text-[10px] font-mono break-all bg-gray-50 p-4 rounded-xl border border-gray-100 text-gray-500 max-h-32 overflow-y-auto">
+                      {selectedInvoice.deviceVerification}
+                    </div>
+                  </DetailField>
+                  <div className="mt-4">
+                    <DetailField label="Verification Nonce">
+                      <span className="font-mono text-xs text-gray-400">{selectedInvoice.deviceVerificationNonce}</span>
+                    </DetailField>
+                  </div>
+                </div>
               )}
             </div>
-          </DetailField>
-          {sub.canceledAt && (
-            <DetailField label="Canceled At">
-              <span className="text-red-600">{new Date(sub.canceledAt).toLocaleString('vi-VN')}</span>
-            </DetailField>
-          )}
+
+            {/* Modal Footer */}
+            <div className="sticky bottom-0 bg-gray-50 px-8 py-4 border-t flex justify-end">
+              <button
+                onClick={() => setSelectedInvoice(null)}
+                className="px-6 py-2 bg-gray-900 text-white rounded-lg font-semibold hover:bg-gray-800 transition-colors"
+              >
+                Close Details
+              </button>
+            </div>
+          </div>
         </div>
-      </DetailSection>
-
-      {sub.latestTransactionInfo && (
-        <DetailSection title="Latest Transaction Info">
-          <div className="grid grid-cols-2 gap-6">
-            <DetailField label="Transaction ID">
-              <span className="font-mono text-sm">{sub.latestTransactionInfo.transactionId}</span>
-            </DetailField>
-            <DetailField label="Price">
-              <span className="font-semibold text-gray-900">
-                {formatCurrency(sub.latestTransactionInfo.price, sub.latestTransactionInfo.currency)}
-              </span>
-            </DetailField>
-            <DetailField label="Purchase Date">
-              {new Date(sub.latestTransactionInfo.purchaseDate).toLocaleString('vi-VN')}
-            </DetailField>
-            <DetailField label="Expires Date">
-              {new Date(sub.latestTransactionInfo.expiresDate).toLocaleString('vi-VN')}
-            </DetailField>
-            <DetailField label="Storefront">
-              {sub.latestTransactionInfo.storefront} ({sub.latestTransactionInfo.storefrontId})
-            </DetailField>
-            <DetailField label="Product ID">
-              <span className="font-mono text-xs">{sub.latestTransactionInfo.productId}</span>
-            </DetailField>
-          </div>
-        </DetailSection>
       )}
-
-      {sub.planFeatures && sub.planFeatures.length > 0 && (
-        <DetailSection title="Plan Features">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {sub.planFeatures.map((feat) => (
-              <div key={feat.featureKey} className="bg-gray-50 p-3 rounded-lg border border-gray-100">
-                <span className="text-xs font-semibold text-gray-500 uppercase block mb-1">
-                  {feat.featureKey.replace(/([A-Z])/g, ' $1')}
-                </span>
-                <span className="text-lg font-bold text-gray-900">{feat.featureValue}</span>
-              </div>
-            ))}
-          </div>
-        </DetailSection>
-      )}
-    </DetailPageLayout>
+    </>
   )
 }

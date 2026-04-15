@@ -13,6 +13,7 @@ export interface Plan {
 }
 
 export interface PlanFeature {
+  _id: string
   featureKey: 'maxCardsPerDay' | 'maxCardsLifetime' | 'maxUserSentencesPerCard' | 'maxAudioPerMonth'
   featureValue: number
 }
@@ -43,6 +44,7 @@ export interface SubscriptionTransactionInfo {
 }
 
 export interface Subscription {
+  originalTransactionId: ReactNode
   _id: string
   userId: {
     _id: string
@@ -81,8 +83,30 @@ export interface Invoice {
   amount: number
   currency: string
   status: 'pending' | 'paid' | 'failed'
-  dueDate: string
+  providerInvoiceId: string
+  billingReason: string
+  paidAt: string | null
+  originalTransactionId?: string
+  webOrderLineItemId?: string
+  bundleId?: string
+  productId?: string
+  subscriptionGroupIdentifier?: string
+  purchaseDate?: string
+  originalPurchaseDate?: string
+  expiresDate?: string
+  quantity?: number
+  transactionType?: string
+  deviceVerification?: string
+  deviceVerificationNonce?: string
+  inAppOwnershipType?: string
+  signedDate?: string
+  environment?: string
+  transactionReason?: string
+  storefront?: string
+  storefrontId?: string
+  appTransactionId?: string
   createdAt: string
+  updatedAt: string
 }
 
 export interface CreatePlanRequest {
@@ -136,10 +160,18 @@ export const subscriptionsApi = {
     return response.data.data
   },
 
-  upsertPlanFeatures: async (planId: string, features: PlanFeature[]) => {
+  upsertPlanFeatures: async (planId: string, features: Partial<PlanFeature>[]) => {
     const response = await axios.put<ApiResponse<PlanFeature[]>>(
       `/dashboard/subscriptions/plans/${planId}/features`,
       { features }
+    )
+    return response.data.data
+  },
+
+  updatePlanFeature: async (featureId: string, featureValue: number) => {
+    const response = await axios.patch<ApiResponse<PlanFeature>>(
+      `/dashboard/subscriptions/features/${featureId}`,
+      { featureValue }
     )
     return response.data.data
   },
@@ -152,6 +184,7 @@ export const subscriptionsApi = {
       status?: Subscription['status']
       userId?: string
       planId?: string
+      environment?: 'production' | 'sandbox'
     }
   ) => {
     const response = await axios.get<ApiResponse<Subscription[] | { data: Subscription[]; total: number }>>(
@@ -198,3 +231,4 @@ export const subscriptionsApi = {
     return result
   },
 }
+

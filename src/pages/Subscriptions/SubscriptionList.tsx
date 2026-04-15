@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { DataTable, Column } from '@/components/DataTable'
 import { Badge } from '@/components/Badge'
 import { useSubscriptions } from '@/hooks/useSubscriptions'
@@ -8,10 +8,18 @@ import { Subscription } from '@/api'
 export default function SubscriptionListPage() {
   const [page, setPage] = useState(1)
   const [statusFilter, setStatusFilter] = useState<Subscription['status'] | ''>('')
+  const [envFilter, setEnvFilter] = useState<'production' | 'sandbox' | ''>('production')
   const limit = 20
   const navigate = useNavigate()
 
-  const { data, isLoading, error } = useSubscriptions(page, limit, statusFilter ? { status: statusFilter } : undefined)
+  const { data, isLoading, error } = useSubscriptions(
+    page,
+    limit,
+    {
+      ...(statusFilter ? { status: statusFilter } : {}),
+      ...(envFilter ? { environment: envFilter as 'production' | 'sandbox' } : {})
+    }
+  )
 
   const subscriptions = data?.data || (Array.isArray(data) ? data : [])
   const total = data?.total || (Array.isArray(data) ? data.length : 0)
@@ -23,7 +31,7 @@ export default function SubscriptionListPage() {
     if (currency === 'VND' && amount > 1000000) {
       displayAmount = amount / 1000
     }
-    
+
     return new Intl.NumberFormat('vi-VN', {
       style: 'currency',
       currency: currency,
@@ -35,9 +43,13 @@ export default function SubscriptionListPage() {
       header: 'Client',
       cell: (sub) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900">
+          <Link
+            to={`/dashboard/clients/${sub.userId?._id}`}
+            className="font-medium text-gray-900 hover:text-blue-600 transition-colors"
+            onClick={(e) => e.stopPropagation()}
+          >
             {sub.userId?.avatarId?.name} {sub.userId?.nicknameId?.name}
-          </span>
+          </Link>
           <span className="text-xs text-gray-500">{sub.userId?.email}</span>
         </div>
       ),
@@ -90,19 +102,6 @@ export default function SubscriptionListPage() {
       ),
     },
     {
-      header: 'Cancel At End',
-      cell: (sub) => (
-        <div className="flex justify-center">
-          <input
-            type="checkbox"
-            checked={sub.cancelAtPeriodEnd}
-            disabled
-            className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
-          />
-        </div>
-      ),
-    },
-    {
       header: 'Status',
       cell: (sub) => {
         let variant: any = 'default'
@@ -138,9 +137,9 @@ export default function SubscriptionListPage() {
         <h1 className="text-3xl font-bold tracking-tight text-gray-900">Subscriptions</h1>
       </div>
 
-      {/* Filter */}
-      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8">
-        <div>
+      {/* Filters */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 mb-8 flex flex-wrap gap-6">
+        <div className="w-full sm:w-64">
           <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Filter by Status</label>
           <select
             value={statusFilter}
@@ -148,7 +147,7 @@ export default function SubscriptionListPage() {
               setStatusFilter(e.target.value as Subscription['status'] | '')
               setPage(1)
             }}
-            className="w-full sm:w-64 px-4 py-2 bg-gray-50 border-none rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 bg-gray-50 border-none rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
           >
             <option value="">All Statuses</option>
             <option value="active">Active</option>
@@ -158,6 +157,22 @@ export default function SubscriptionListPage() {
             <option value="unpaid">Unpaid</option>
             <option value="incomplete">Incomplete</option>
             <option value="expired">Expired</option>
+          </select>
+        </div>
+
+        <div className="w-full sm:w-64">
+          <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Filter by Environment</label>
+          <select
+            value={envFilter}
+            onChange={(e) => {
+              setEnvFilter(e.target.value as 'production' | 'sandbox' | '')
+              setPage(1)
+            }}
+            className="w-full px-4 py-2 bg-gray-50 border-none rounded-lg text-sm focus:ring-2 focus:ring-blue-500"
+          >
+            <option value="">All Environments</option>
+            <option value="production">Production</option>
+            <option value="sandbox">Sandbox</option>
           </select>
         </div>
       </div>

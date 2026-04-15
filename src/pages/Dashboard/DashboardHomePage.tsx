@@ -5,11 +5,9 @@ import {
   BookOpen, 
   Layers, 
   FileText, 
-  AlertTriangle, 
   BarChart3, 
   ShieldCheck, 
   CreditCard, 
-  Receipt, 
   Bell, 
   Settings,
   ArrowRight
@@ -22,11 +20,9 @@ export default function DashboardHomePage() {
     { to: '/dashboard/topics', label: 'Knowledge Topics', description: 'Curate learning categories', icon: <BookOpen className="w-5 h-5" />, color: 'emerald' },
     { to: '/dashboard/content', label: 'Content Library', description: 'Manage primary learning data', icon: <FileText className="w-5 h-5" />, color: 'amber' },
     { to: '/dashboard/flashcards', label: 'Flashcard Vault', description: 'Review all generated cards', icon: <Layers className="w-5 h-5" />, color: 'rose' },
-    { to: '/dashboard/flashcards/reports', label: 'User Reports', description: 'Resolve content disputes', icon: <AlertTriangle className="w-5 h-5" />, color: 'orange' },
     { to: '/dashboard/statistics', label: 'Market Insights', description: 'Analyze platform growth', icon: <BarChart3 className="w-5 h-5" />, color: 'violet' },
     { to: '/dashboard/subscriptions/plans', label: 'Revenue Plans', description: 'Configure pricing tiers', icon: <ShieldCheck className="w-5 h-5" />, color: 'cyan' },
     { to: '/dashboard/subscriptions', label: 'Subscription Log', description: 'Track active user plans', icon: <CreditCard className="w-5 h-5" />, color: 'emerald' },
-    { to: '/dashboard/subscriptions/invoices', label: 'Billing Invoices', description: 'Review financial records', icon: <Receipt className="w-5 h-5" />, color: 'slate' },
     { to: '/dashboard/notifications', label: 'Global Comms', description: 'Dispatch push notifications', icon: <Bell className="w-5 h-5" />, color: 'pink' },
     { to: '/dashboard/app-config', label: 'System Settings', description: 'Global app configuration', icon: <Settings className="w-5 h-5" />, color: 'blue' },
   ]

@@ -12,7 +12,6 @@ import ClientListPage from '@/pages/Clients/ClientList'
 import ClientDetailPage from '@/pages/Clients/ClientDetailPage'
 import FlashcardListPage from '@/pages/Flashcards/FlashcardList'
 import FlashcardDetailPage from '@/pages/Flashcards/FlashcardDetailPage'
-import FlashcardReportsPage from '@/pages/Flashcards/FlashcardReports'
 import TopicListPage from '@/pages/Topics/TopicList'
 import CreateTopicPage from '@/pages/Topics/CreateTopicPage'
 import EditTopicPage from '@/pages/Topics/EditTopicPage'
@@ -20,10 +19,10 @@ import ContentListPage from '@/pages/Content/ContentList'
 import CreateContentPage from '@/pages/Content/CreateContentPage'
 import EditContentPage from '@/pages/Content/EditContentPage'
 import StatisticsPage from '@/pages/Statistics/StatisticsPage'
-import PlanListPage from '@/pages/Subscriptions/PlanList'
+import PlanListPage from '@/pages/Plans/PlanList'
+import PlanDetailPage from '@/pages/Plans/PlanDetailPage'
 import SubscriptionListPage from '@/pages/Subscriptions/SubscriptionList'
 import SubscriptionDetailPage from '@/pages/Subscriptions/SubscriptionDetailPage'
-import InvoiceListPage from '@/pages/Subscriptions/InvoiceList'
 import NotificationsPage from '@/pages/Notifications/NotificationsPage'
 import AppConfigPage from '@/pages/AppConfig/AppConfigPage'
 
@@ -61,7 +60,7 @@ export default function App() {
             {/* Flashcards Module Routes */}
             <Route path="flashcards" element={<FlashcardListPage />} />
             <Route path="flashcards/:id" element={<FlashcardDetailPage />} />
-            <Route path="flashcards/reports" element={<FlashcardReportsPage />} />
+
 
             {/* Topics Module Routes */}
             <Route path="topics" element={<TopicListPage />} />
@@ -76,11 +75,14 @@ export default function App() {
             {/* Statistics Module Routes */}
             <Route path="statistics" element={<StatisticsPage />} />
 
+            {/* Plans Module Routes */}
+            <Route path="plans" element={<PlanListPage />} />
+            <Route path="plans/:planId" element={<PlanDetailPage />} />
+
             {/* Subscriptions Module Routes */}
-            <Route path="subscriptions/plans" element={<PlanListPage />} />
             <Route path="subscriptions" element={<SubscriptionListPage />} />
             <Route path="subscriptions/:id" element={<SubscriptionDetailPage />} />
-            <Route path="subscriptions/invoices" element={<InvoiceListPage />} />
+
 
             {/* Notifications Module Routes */}
             <Route path="notifications" element={<NotificationsPage />} />

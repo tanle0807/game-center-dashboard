@@ -78,7 +78,7 @@ export function useUpsertPlanFeatures(planId: string) {
   const queryClient = useQueryClient()
 
   return useMutation({
-    mutationFn: async (features: PlanFeature[]) => {
+    mutationFn: async (features: Partial<PlanFeature>[]) => {
       return await subscriptionsApi.upsertPlanFeatures(planId, features)
     },
     onSuccess: () => {
@@ -87,11 +87,27 @@ export function useUpsertPlanFeatures(planId: string) {
   })
 }
 
+// Update a single plan feature value
+export function useUpdatePlanFeature(planId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: async ({ featureId, featureValue }: { featureId: string; featureValue: number }) => {
+      return await subscriptionsApi.updatePlanFeature(featureId, featureValue)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['planFeatures', planId] })
+      queryClient.invalidateQueries({ queryKey: ['plans'] })
+    },
+  })
+}
+
+
 // List subscriptions
 export function useSubscriptions(
   page = 1,
   limit = 20,
-  filters?: { status?: Subscription['status']; userId?: string; planId?: string }
+  filters?: { status?: Subscription['status']; userId?: string; planId?: string; environment?: 'production' | 'sandbox' }
 ) {
   return useQuery({
     queryKey: ['subscriptions', page, limit, filters],

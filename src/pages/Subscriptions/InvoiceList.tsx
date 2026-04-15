@@ -21,7 +21,7 @@ export default function InvoiceListPage() {
       header: 'Subscription ID',
       cell: (invoice) => (
         <span className="font-mono text-[10px] text-gray-400">
-           {invoice.subscriptionId}
+          {invoice.subscriptionId}
         </span>
       ),
     },
@@ -29,7 +29,7 @@ export default function InvoiceListPage() {
       header: 'Amount',
       cell: (invoice) => (
         <span className="font-bold text-gray-900">
-           {invoice.amount} {invoice.currency}
+          {invoice.amount} {invoice.currency}
         </span>
       ),
     },
@@ -95,9 +95,9 @@ export default function InvoiceListPage() {
         limit={limit}
         total={total}
         onPageChange={setPage}
-        onRowClick={(invoice) => {
-          if (invoice.userId) navigate(`/dashboard/users/${invoice.userId}`)
-        }}
+        // onRowClick={(invoice) => {
+        //   if (invoice.userId) navigate(`/dashboard/clients/${invoice.userId}`)
+        // }}
         emptyMessage="No invoices found"
       />
     </div>

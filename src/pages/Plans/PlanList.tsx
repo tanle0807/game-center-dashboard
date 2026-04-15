@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { Plus } from 'lucide-react'
 import { Button } from '@/components/Button'
 import { usePlans, useCreatePlan, useDeletePlan } from '@/hooks/useSubscriptions'
@@ -8,6 +9,7 @@ import { Badge } from '@/components/Badge'
 
 export default function PlanListPage() {
   const { data: plans, isLoading, error } = usePlans()
+  const navigate = useNavigate()
   const createMutation = useCreatePlan()
   const deleteMutation = useDeletePlan()
 
@@ -65,7 +67,7 @@ export default function PlanListPage() {
       header: 'Price',
       cell: (plan) => (
         <span className="font-semibold text-gray-900">
-           {plan.price} {plan.currency}
+           {plan.price.toLocaleString()} {plan.currency}
         </span>
       ),
     },
@@ -75,6 +77,21 @@ export default function PlanListPage() {
         <Badge variant={plan.isActive ? 'success' : 'default'}>
           {plan.isActive ? 'Active' : 'Inactive'}
         </Badge>
+      ),
+    },
+    {
+      header: 'Features',
+      cell: (plan) => (
+        <Button 
+          variant="outline" 
+          size="sm" 
+          onClick={(e) => {
+            e.stopPropagation()
+            navigate(`/dashboard/plans/${plan._id}`)
+          }}
+        >
+          View Features
+        </Button>
       ),
     },
   ]
@@ -168,6 +185,7 @@ export default function PlanListPage() {
         isLoading={isLoading}
         error={error ? 'Failed to load plans' : null}
         emptyMessage="No subscription plans found"
+        onRowClick={(plan) => navigate(`/dashboard/plans/${plan._id}`)}
       />
 
       {/* Delete Confirmation Modal */}
@@ -176,7 +194,7 @@ export default function PlanListPage() {
           <div className="bg-white rounded-2xl shadow-xl p-8 max-w-sm w-full mx-4 border border-gray-100">
             <h3 className="text-xl font-bold text-gray-900 mb-2">Delete Plan?</h3>
             <p className="text-gray-500 mb-8">
-              Are you sure you want to delete <strong>{deleteConfirm.name}</strong>? Users will no longer be able to subscribe to it.
+              Are you sure you want to delete <strong>{deleteConfirm.name}</strong>? Clients will no longer be able to subscribe to it.
             </p>
             <div className="flex gap-3 justify-end">
               <Button variant="outline" className="border-gray-200" onClick={() => setDeleteConfirm(null)}>
