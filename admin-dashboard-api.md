@@ -138,7 +138,7 @@ Permissions are enforced via CASL ability factory combined with `@CheckPolicies(
 
 # 3. Dashboard API Endpoints
 
-> All routes below require `Authorization: Bearer <JWT>` (dashboard JWT) plus the specified CASL policy.
+> All routes below require `Authorization: Bearer <JWT>` (dashboard JWT) plus the specified CASL policy. Method GET will return data: Objects[].
 
 ---
 

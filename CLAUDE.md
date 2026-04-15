@@ -54,7 +54,7 @@ export function useUsers() {
     queryKey: ['users'],
     queryFn: async () => {
       const response = await axios.get('/users')
-      return response.data.data  // API returns { success, data, message }
+      return response.data.data  // API returns { success, data: T[], message }
     },
   })
   return { users: data, isLoading, error }

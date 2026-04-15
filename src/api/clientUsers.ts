@@ -27,11 +27,21 @@ export const clientUsersApi = {
       search?: string
     }
   ) => {
-    const response = await axios.get<ApiResponse<{ data: ClientUser[]; total: number }>>(
+    const response = await axios.get<ApiResponse<ClientUser[] | { data: ClientUser[]; total: number }>>(
       '/dashboard/client-users',
       { params: { page, limit, ...filters } }
     )
-    return response.data.data
+    
+    const result = response.data.data
+    // If the API returns an array directly in the data field
+    if (Array.isArray(result)) {
+      return {
+        data: result,
+        total: result.length
+      }
+    }
+    // If the API returns the expected object with data and total
+    return result
   },
 
   getById: async (userId: string) => {

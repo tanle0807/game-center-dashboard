@@ -20,7 +20,7 @@ export default function EditUserPage() {
 
   const [permissions, setPermissions] = useState<string[]>([])
   const [activeTab, setActiveTab] = useState<'profile' | 'permissions'>('profile')
-  const [error_, setError] = useState('')
+  const [error_, setError_] = useState('')
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {

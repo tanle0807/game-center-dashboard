@@ -1,13 +1,18 @@
-import { BrowserRouter, Routes, Route, Navigate, Link } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import LoginPage from '@/pages/Login'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
+import DashboardLayout from '@/components/layout/DashboardLayout'
+import DashboardHomePage from '@/pages/Dashboard/DashboardHomePage'
 import UserListPage from '@/pages/Users/UserList'
 import CreateUserPage from '@/pages/Users/CreateUserPage'
 import UserDetailPage from '@/pages/Users/UserDetailPage'
 import EditUserPage from '@/pages/Users/EditUserPage'
 import ClientListPage from '@/pages/Clients/ClientList'
 import ClientDetailPage from '@/pages/Clients/ClientDetailPage'
+import FlashcardListPage from '@/pages/Flashcards/FlashcardList'
+import FlashcardDetailPage from '@/pages/Flashcards/FlashcardDetailPage'
+import FlashcardReportsPage from '@/pages/Flashcards/FlashcardReports'
 
 const queryClient = new QueryClient()
 
@@ -17,83 +22,34 @@ export default function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+
+          {/* Protected layout shell with nested routes */}
           <Route
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <div className="p-8">
-                  <h1 className="text-2xl font-bold">Dashboard</h1>
-                  <p className="text-gray-600 mt-2">Welcome to the admin dashboard</p>
-                  <nav className="mt-8 space-y-2">
-                    <h2 className="text-lg font-semibold mb-4">Modules</h2>
-                    <Link
-                      to="/dashboard/users"
-                      className="block px-4 py-2 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded-lg"
-                    >
-                      Users Management
-                    </Link>
-                    <Link
-                      to="/dashboard/clients"
-                      className="block px-4 py-2 text-blue-600 hover:text-blue-900 hover:bg-blue-50 rounded-lg"
-                    >
-                      Clients Management
-                    </Link>
-                  </nav>
-                </div>
+                <DashboardLayout />
               </ProtectedRoute>
             }
-          />
-          {/* Users Module Routes */}
-          <Route
-            path="/dashboard/users"
-            element={
-              <ProtectedRoute>
-                <UserListPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/users/create-:type"
-            element={
-              <ProtectedRoute>
-                <CreateUserPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/users/:userId"
-            element={
-              <ProtectedRoute>
-                <UserDetailPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/users/:userId/edit"
-            element={
-              <ProtectedRoute>
-                <EditUserPage />
-              </ProtectedRoute>
-            }
-          />
+          >
+            {/* Dashboard home - index route matches /dashboard exactly */}
+            <Route index element={<DashboardHomePage />} />
 
-          {/* Clients Module Routes */}
-          <Route
-            path="/dashboard/clients"
-            element={
-              <ProtectedRoute>
-                <ClientListPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/clients/:clientId"
-            element={
-              <ProtectedRoute>
-                <ClientDetailPage />
-              </ProtectedRoute>
-            }
-          />
+            {/* Users Module Routes */}
+            <Route path="users" element={<UserListPage />} />
+            <Route path="users/create-:type" element={<CreateUserPage />} />
+            <Route path="users/:userId" element={<UserDetailPage />} />
+            <Route path="users/:userId/edit" element={<EditUserPage />} />
+
+            {/* Clients Module Routes */}
+            <Route path="clients" element={<ClientListPage />} />
+            <Route path="clients/:clientId" element={<ClientDetailPage />} />
+
+            {/* Flashcards Module Routes */}
+            <Route path="flashcards" element={<FlashcardListPage />} />
+            <Route path="flashcards/:id" element={<FlashcardDetailPage />} />
+            <Route path="flashcards/reports" element={<FlashcardReportsPage />} />
+          </Route>
 
           <Route path="/" element={<Navigate to="/dashboard" replace />} />
         </Routes>

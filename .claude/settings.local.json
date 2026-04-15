@@ -5,7 +5,8 @@
       "Bash(npm create:*)",
       "Bash(npm install:*)",
       "Bash(npm run:*)",
-      "Bash(npm list:*)"
+      "Bash(npm list:*)",
+      "mcp__ide__getDiagnostics"
     ]
   }
 }

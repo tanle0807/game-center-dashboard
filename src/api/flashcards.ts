@@ -3,8 +3,7 @@ import { ApiResponse } from '@/types'
 
 export interface Flashcard {
   _id: string
-  question: string
-  answer: string
+  word: string
   userId: string
   status: 'in_progress' | 'error' | 'active' | 'deleted' | 'archived' | 'is_existed'
   isReported: boolean
@@ -35,11 +34,21 @@ export const flashcardsApi = {
       search?: string
     }
   ) => {
-    const response = await axios.get<ApiResponse<{ data: Flashcard[]; total: number }>>(
+    const response = await axios.get<ApiResponse<Flashcard[] | { data: Flashcard[]; total: number }>>(
       '/dashboard/flashcards',
       { params: { page, limit, ...filters } }
     )
-    return response.data.data
+
+    const result = response.data.data
+    // If the API returns an array directly
+    if (Array.isArray(result)) {
+      return {
+        data: result,
+        total: result.length
+      }
+    }
+    // If the API returns object with data and total
+    return result
   },
 
   getById: async (flashcardId: string) => {
@@ -50,11 +59,21 @@ export const flashcardsApi = {
   },
 
   listReports: async (page = 1, limit = 20, isAdminChecked = false) => {
-    const response = await axios.get<ApiResponse<{ data: FlashcardReport[]; total: number }>>(
+    const response = await axios.get<ApiResponse<FlashcardReport[] | { data: FlashcardReport[]; total: number }>>(
       '/dashboard/flashcards/reports',
       { params: { page, limit, isAdminChecked } }
     )
-    return response.data.data
+
+    const result = response.data.data
+    // If the API returns an array directly
+    if (Array.isArray(result)) {
+      return {
+        data: result,
+        total: result.length
+      }
+    }
+    // If the API returns object with data and total
+    return result
   },
 
   resolveReport: async (
