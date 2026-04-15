@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { DataTable, Column } from '@/components/DataTable'
 import { Badge } from '@/components/Badge'
@@ -23,10 +23,18 @@ export default function SubscriptionListPage() {
 
   const subscriptions = data?.data || (Array.isArray(data) ? data : [])
   const total = data?.total || (Array.isArray(data) ? data.length : 0)
+  const isInitialLoad = !data && isLoading
+  const canAutoSwitch = useRef(true)
+
+  useEffect(() => {
+    // Only auto-switch on the initial entry if the default 'production' environment is empty.
+    if (!isLoading && !isInitialLoad && envFilter === 'production' && total === 0 && !error && canAutoSwitch.current) {
+      canAutoSwitch.current = false
+      setEnvFilter('')
+    }
+  }, [isLoading, envFilter, total, error, isInitialLoad])
 
   const formatCurrency = (amount: number, currency: string) => {
-    // Apple price is usually in fixed-point or micros. Based on instruction/JSON, it seems 99000000 = 99,000 VND
-    // We divide by 1000 if it's VND and looks like a micro-amount.
     let displayAmount = amount
     if (currency === 'VND' && amount > 1000000) {
       displayAmount = amount / 1000
@@ -36,6 +44,16 @@ export default function SubscriptionListPage() {
       style: 'currency',
       currency: currency,
     }).format(displayAmount)
+  }
+
+  const formatDateTime = (dateString: string | Date) => {
+    if (!dateString) return '-'
+    const date = new Date(dateString)
+    return date.toLocaleTimeString('vi-VN', {
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false
+    }) + ' ' + date.toLocaleDateString('vi-VN')
   }
 
   const columns: Column<Subscription>[] = [
@@ -89,7 +107,7 @@ export default function SubscriptionListPage() {
       header: 'Period Start',
       cell: (sub) => (
         <span className="text-sm text-gray-600">
-          {new Date(sub.currentPeriodStart).toLocaleDateString('vi-VN')}
+          {formatDateTime(sub.currentPeriodStart)}
         </span>
       ),
     },
@@ -97,7 +115,7 @@ export default function SubscriptionListPage() {
       header: 'Period End',
       cell: (sub) => (
         <span className="text-sm text-gray-600">
-          {new Date(sub.currentPeriodEnd).toLocaleDateString('vi-VN')}
+          {formatDateTime(sub.currentPeriodEnd)}
         </span>
       ),
     },
@@ -113,13 +131,13 @@ export default function SubscriptionListPage() {
           default: variant = 'default'; break
         }
         return (
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1 items-start">
             <Badge variant={variant}>
               {sub.status}
             </Badge>
             {sub.status === 'canceled' && sub.canceledAt && (
               <span className="text-[10px] text-red-500 italic">
-                {new Date(sub.canceledAt).toLocaleDateString('vi-VN')}
+                {formatDateTime(sub.canceledAt)}
               </span>
             )}
           </div>
@@ -144,6 +162,7 @@ export default function SubscriptionListPage() {
           <select
             value={statusFilter}
             onChange={(e) => {
+              canAutoSwitch.current = false
               setStatusFilter(e.target.value as Subscription['status'] | '')
               setPage(1)
             }}
@@ -165,6 +184,7 @@ export default function SubscriptionListPage() {
           <select
             value={envFilter}
             onChange={(e) => {
+              canAutoSwitch.current = false
               setEnvFilter(e.target.value as 'production' | 'sandbox' | '')
               setPage(1)
             }}
