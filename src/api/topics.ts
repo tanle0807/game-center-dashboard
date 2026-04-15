@@ -28,11 +28,18 @@ export interface UpdateTopicRequest {
 
 export const topicsApi = {
   list: async (page = 1, limit = 20) => {
-    const response = await axios.get<ApiResponse<{ data: Topic[]; total: number }>>(
+    const response = await axios.get<ApiResponse<Topic[] | { data: Topic[]; total: number }>>(
       '/dashboard/topics',
       { params: { page, limit } }
     )
-    return response.data.data
+    const result = response.data.data
+    if (Array.isArray(result)) {
+      return {
+        data: result,
+        total: result.length,
+      }
+    }
+    return result
   },
 
   getById: async (topicId: string) => {

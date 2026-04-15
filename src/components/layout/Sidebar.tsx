@@ -112,7 +112,9 @@ export default function Sidebar({ open, collapsed, onClose, onToggleCollapse }: 
                     'flex items-center gap-3 px-3 py-2 rounded-lg transition-colors',
                     'focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
                     'md:justify-center md:px-0 md:mx-2',
-                    collapsed ? 'lg:justify-center lg:px-0 lg:mx-2' : 'lg:gap-3 lg:px-3',
+                    collapsed
+                      ? 'lg:justify-center lg:px-0 lg:mx-2'
+                      : 'lg:justify-start lg:px-3 lg:mx-0 lg:gap-3',
                     isActive
                       ? 'bg-blue-600 text-white'
                       : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'

@@ -10,6 +10,7 @@ export interface ApiResponse<T> {
 // Auth types
 export interface User {
   id: string
+  _id?: string
   username: string
   email: string
   name?: string
@@ -32,6 +33,7 @@ export interface LoginResponse {
 // Users Management types
 export interface DashboardUser {
   id: string
+  _id?: string
   username: string
   email: string
   name?: string

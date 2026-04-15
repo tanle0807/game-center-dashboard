@@ -8,6 +8,8 @@ import {
 } from '@/hooks/useStatistics'
 import { UserGrowthData, FlashcardStatsData, SubscriptionStatsData } from '@/api'
 import { cn } from '@/lib/utils'
+import { Badge } from '@/components/Badge'
+import { TrendingUp, Users, BookOpen, CreditCard, Calendar, Activity, Zap, Headphones } from 'lucide-react'
 
 type DateRange = 7 | 30 | 90
 
@@ -27,105 +29,191 @@ export default function StatisticsPage() {
     subscriptionStatsLoading ||
     engagementLoading
 
-  if (isLoading) return <div className="text-center py-8">Loading statistics...</div>
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-[400px]">
+        <div className="flex flex-col items-center gap-4">
+          <div className="animate-spin w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full" />
+          <p className="text-gray-500 font-medium anim-pulse">Gathering insights...</p>
+        </div>
+      </div>
+    )
+  }
 
   return (
-    <div className="space-y-8">
-      <h1 className="text-3xl font-bold">Statistics & Analytics</h1>
-
-      {/* Overview Metrics */}
-      {overview && (
+    <div className="p-8 space-y-12 max-w-7xl mx-auto">
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div>
-          <h2 className="text-xl font-semibold mb-4">Overview</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <MetricCard label="Total Users" value={overview.totalUsers} />
-            <MetricCard label="Total Flashcards" value={overview.totalFlashcards} />
-            <MetricCard label="Active Subscribers" value={overview.activeSubscribers} />
-            <MetricCard label="New Signups Today" value={overview.newSignupsToday} />
-          </div>
+          <h1 className="text-4xl font-extrabold tracking-tight text-gray-900">Analytics</h1>
+          <p className="text-gray-500 mt-2 font-medium">Real-time performance monitoring and user growth insights.</p>
         </div>
-      )}
-
-      {/* Date Range Selector */}
-      <div>
-        <h2 className="text-lg font-semibold mb-4">Select Time Period</h2>
-        <div className="flex gap-3">
+        
+        <div className="inline-flex bg-gray-100 p-1.5 rounded-2xl shadow-inner self-start">
           {[7, 30, 90].map((days) => (
             <button
               key={days}
               onClick={() => setDateRange(days as DateRange)}
               className={cn(
-                'px-4 py-2 rounded-lg font-medium transition-colors',
+                'px-6 py-2 rounded-xl text-sm font-bold transition-all duration-200',
                 dateRange === days
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-200 text-gray-700 hover:bg-gray-300'
+                  ? 'bg-white text-gray-900 shadow-sm'
+                  : 'text-gray-500 hover:text-gray-700'
               )}
             >
-              Last {days} Days
+              Last {days}D
             </button>
           ))}
         </div>
       </div>
 
-      {/* User Growth */}
-      {userGrowth && userGrowth.length > 0 && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4">User Growth</h2>
-          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-200">
+      {/* Primary Metrics Grid */}
+      {overview && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <PremiumMetricCard 
+            label="Total Community" 
+            value={overview.totalUsers} 
+            icon={<Users className="w-5 h-5" />} 
+            color="blue"
+            description="All registered users"
+          />
+          <PremiumMetricCard 
+            label="Flashcard Vault" 
+            value={overview.totalFlashcards} 
+            icon={<BookOpen className="w-5 h-5" />} 
+            color="indigo"
+            description="Knowledge bits created"
+          />
+          <PremiumMetricCard 
+            label="Premium Pulse" 
+            value={overview.activeSubscribers} 
+            icon={<CreditCard className="w-5 h-5" />} 
+            color="emerald"
+            description="Active paid users"
+          />
+          <PremiumMetricCard 
+            label="Daily Velocity" 
+            value={overview.newSignupsToday} 
+            icon={<TrendingUp className="w-5 h-5" />} 
+            color="amber"
+            description="New signups discovered today"
+          />
+        </div>
+      )}
+
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
+        {/* User Growth Table - Spans 2 cols */}
+        <div className="xl:col-span-2 space-y-4">
+          <div className="flex items-center gap-2 px-1">
+            <Activity className="w-5 h-5 text-blue-500" />
+            <h2 className="text-xl font-bold text-gray-800">Growth Velocity</h2>
+          </div>
+          <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+            <table className="w-full text-left">
+              <thead className="bg-gray-50/50 border-b border-gray-100">
                 <tr>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-700">Date</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700">New Users</th>
+                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Date</th>
+                  <th className="px-8 py-5 text-right text-xs font-bold text-gray-400 uppercase tracking-widest">Growth</th>
                 </tr>
               </thead>
-              <tbody>
-                {userGrowth.map((item: UserGrowthData, idx: number) => (
-                  <tr key={idx} className="border-b border-gray-200 hover:bg-gray-50">
-                    <td className="px-4 py-3">{new Date(item.date).toLocaleDateString()}</td>
-                    <td className="px-4 py-3 text-right font-medium text-gray-900">{item.count}</td>
+              <tbody className="divide-y divide-gray-50">
+                {userGrowth?.slice(0, 10).map((item: UserGrowthData, idx: number) => (
+                  <tr key={idx} className="group hover:bg-gray-50/50 transition-colors">
+                    <td className="px-8 py-4 font-semibold text-gray-700">
+                      {new Date(item.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                    </td>
+                    <td className="px-8 py-4 text-right">
+                      <Badge variant="info">+{item.count} users</Badge>
+                    </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </div>
-      )}
 
-      {/* Flashcard Stats */}
-      {flashcardStats && flashcardStats.length > 0 && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Flashcard Statistics</h2>
-          <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-200">
+        {/* Subscription Distribution */}
+        <div className="space-y-4">
+          <div className="flex items-center gap-2 px-1">
+            <Zap className="w-5 h-5 text-amber-500" />
+            <h2 className="text-xl font-bold text-gray-800">Revenue Mix</h2>
+          </div>
+          <div className="space-y-6">
+            {subscriptionStats?.map((stat: SubscriptionStatsData, idx: number) => (
+              <div key={idx} className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm hover:shadow-md transition-all">
+                <div className="flex justify-between items-start mb-6">
+                   <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-blue-600 transition-colors">{stat.plan}</h3>
+                   <Badge variant={stat.plan.toLowerCase() === 'free' ? 'default' : 'success'}>Plan</Badge>
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-1">
+                    <p className="text-3xl font-black text-gray-900">{stat.activeCount.toLocaleString()}</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Active Subs</p>
+                  </div>
+                  <div className="space-y-1 text-right">
+                    <p className="text-3xl font-black text-emerald-600">${stat.revenue.toLocaleString()}</p>
+                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Revenue</p>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Engagement & Secondary Metrics */}
+      <div className="space-y-6">
+        <div className="flex items-center gap-2 px-1">
+          <Activity className="w-5 h-5 text-indigo-500" />
+          <h2 className="text-xl font-bold text-gray-800">Engagement Metrics</h2>
+        </div>
+        {engagement && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <CompactMetricCard label="DAU" value={engagement.dau} icon={<Activity className="w-4 h-4" />} color="blue" />
+            <CompactMetricCard label="MAU" value={engagement.mau} icon={<Users className="w-4 h-4" />} color="indigo" />
+            <CompactMetricCard label="Flashcards / User" value={engagement.avgFlashcardsPerUser.toFixed(1)} icon={<BookOpen className="w-4 h-4" />} color="amber" />
+            <CompactMetricCard label="Audio Mins" value={engagement.audioUsage} icon={<Headphones className="w-4 h-4" />} color="emerald" />
+          </div>
+        )}
+      </div>
+
+      {/* Performance Health */}
+      <div className="space-y-4">
+        <div className="flex items-center gap-2 px-1">
+          <TrendingUp className="w-5 h-5 text-rose-500" />
+          <h2 className="text-xl font-bold text-gray-800">Flashcard Precision</h2>
+        </div>
+        <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+           <table className="w-full text-left">
+              <thead className="bg-gray-50/50 border-b border-gray-100">
                 <tr>
-                  <th className="px-4 py-3 text-left font-semibold text-gray-700">Date</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700">Created</th>
-                  <th className="px-4 py-3 text-right font-semibold text-gray-700">Error Rate</th>
+                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest">Session Date</th>
+                  <th className="px-8 py-5 text-xs font-bold text-gray-400 uppercase tracking-widest text-right">Error Vector</th>
                 </tr>
               </thead>
-              <tbody>
-                {flashcardStats.map((item: FlashcardStatsData, idx: number) => (
-                  <tr key={idx} className="border-b border-gray-200 hover:bg-gray-50">
-                    <td className="px-4 py-3">{new Date(item.date).toLocaleDateString()}</td>
-                    <td className="px-4 py-3 text-right font-medium text-gray-900">{item.created}</td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="flex items-center justify-end gap-2">
-                        <div className="w-24 h-2 bg-gray-200 rounded-full overflow-hidden">
+              <tbody className="divide-y divide-gray-50">
+                {flashcardStats?.slice(0, 10).map((item: FlashcardStatsData, idx: number) => (
+                  <tr key={idx} className="group hover:bg-gray-50/50 transition-colors">
+                    <td className="px-8 py-5 font-semibold text-gray-700">
+                      {new Date(item.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}
+                    </td>
+                    <td className="px-8 py-5 text-right">
+                      <div className="flex items-center justify-end gap-6">
+                        <div className="w-48 h-2 bg-gray-100 rounded-full overflow-hidden">
                           <div
                             className={cn(
-                              'h-full transition-all',
+                              'h-full transition-all duration-500 ease-out',
                               item.errorRate < 10
-                                ? 'bg-green-500'
+                                ? 'bg-emerald-500'
                                 : item.errorRate < 30
-                                  ? 'bg-yellow-500'
-                                  : 'bg-red-500'
+                                  ? 'bg-amber-500'
+                                  : 'bg-rose-500'
                             )}
-                            style={{ width: `${Math.min(item.errorRate, 100)}%` }}
+                            style={{ width: `${Math.max(item.errorRate, 5)}%` }}
                           />
                         </div>
-                        <span className="text-xs font-medium text-gray-600 w-12 text-right">
+                        <span className="text-sm font-black text-gray-900 w-16 text-right tabular-nums">
                           {item.errorRate.toFixed(1)}%
                         </span>
                       </div>
@@ -134,57 +222,58 @@ export default function StatisticsPage() {
                 ))}
               </tbody>
             </table>
-          </div>
         </div>
-      )}
-
-      {/* Subscription Stats */}
-      {subscriptionStats && subscriptionStats.length > 0 && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Subscription Statistics</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {subscriptionStats.map((stat: SubscriptionStatsData, idx: number) => (
-              <div key={idx} className="bg-white rounded-lg border border-gray-200 p-4">
-                <h3 className="text-sm font-semibold text-gray-700 mb-3">{stat.plan}</h3>
-                <div className="space-y-3">
-                  <div>
-                    <p className="text-2xl font-bold text-gray-900">{stat.activeCount}</p>
-                    <p className="text-xs text-gray-600">Active subscriptions</p>
-                  </div>
-                  <div>
-                    <p className="text-2xl font-bold text-green-600">${stat.revenue.toLocaleString()}</p>
-                    <p className="text-xs text-gray-600">Total revenue</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Engagement Stats */}
-      {engagement && (
-        <div>
-          <h2 className="text-xl font-semibold mb-4">Engagement</h2>
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <MetricCard label="Daily Active Users" value={engagement.dau} />
-            <MetricCard label="Monthly Active Users" value={engagement.mau} />
-            <MetricCard label="Avg Flashcards/User" value={engagement.avgFlashcardsPerUser.toFixed(1)} />
-            <MetricCard label="Audio Usage (mins)" value={engagement.audioUsage} />
-          </div>
-        </div>
-      )}
+      </div>
     </div>
   )
 }
 
-function MetricCard({ label, value }: { label: string; value: string | number }) {
+function PremiumMetricCard({ label, value, icon, color, description }: { label: string; value: string | number; icon: React.ReactNode; color: string; description: string }) {
+  const colorClasses: Record<string, string> = {
+    blue: 'bg-blue-50 text-blue-600',
+    indigo: 'bg-indigo-50 text-indigo-600',
+    emerald: 'bg-emerald-50 text-emerald-600',
+    amber: 'bg-amber-50 text-amber-600',
+    rose: 'bg-rose-50 text-rose-600',
+  }
+
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-6">
-      <p className="text-sm font-medium text-gray-600 mb-1">{label}</p>
-      <p className="text-3xl font-bold text-gray-900">
-        {typeof value === 'number' ? value.toLocaleString() : value}
-      </p>
+    <div className="bg-white rounded-[2rem] border border-gray-100 p-8 shadow-sm hover:shadow-xl hover:translate-y-[-4px] transition-all duration-300 group">
+      <div className="flex items-center justify-between mb-8">
+        <div className={cn("p-4 rounded-2xl transition-transform group-hover:scale-110 duration-300", colorClasses[color])}>
+           {icon}
+        </div>
+      </div>
+      <div className="space-y-1">
+        <h3 className="text-4xl font-black text-gray-900 tracking-tight">
+          {typeof value === 'number' ? value.toLocaleString() : value}
+        </h3>
+        <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{label}</p>
+        <p className="text-xs text-gray-300 font-medium mt-2">{description}</p>
+      </div>
+    </div>
+  )
+}
+
+function CompactMetricCard({ label, value, icon, color }: { label: string; value: string | number; icon: React.ReactNode; color: string }) {
+  const colorClasses: Record<string, string> = {
+    blue: 'text-blue-500',
+    indigo: 'text-indigo-500',
+    emerald: 'text-emerald-500',
+    amber: 'text-amber-500',
+  }
+
+  return (
+    <div className="bg-white rounded-3xl border border-gray-100 p-6 flex items-center gap-5 shadow-sm">
+      <div className={cn("p-3 rounded-xl bg-gray-50", colorClasses[color])}>
+        {icon}
+      </div>
+      <div>
+        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{label}</p>
+        <p className="text-xl font-black text-gray-900 tabular-nums">
+           {typeof value === 'number' ? value.toLocaleString() : value}
+        </p>
+      </div>
     </div>
   )
 }

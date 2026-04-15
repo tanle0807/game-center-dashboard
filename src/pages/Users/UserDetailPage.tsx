@@ -56,7 +56,7 @@ export default function UserDetailPage() {
         <div className="grid grid-cols-2 gap-4">
           <div>
             <label className="text-sm font-medium text-gray-500">User ID</label>
-            <p className="text-lg text-gray-900">{user.id}</p>
+            <p className="text-lg text-gray-900">{user._id || user.id}</p>
           </div>
           <div>
             <label className="text-sm font-medium text-gray-500">Username</label>
