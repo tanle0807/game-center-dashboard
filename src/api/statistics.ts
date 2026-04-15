@@ -27,23 +27,43 @@ export interface UserGrowthData {
   count: number
 }
 
+export interface UserGrowthResponse {
+  series: UserGrowthData[]
+}
+
 export interface FlashcardStatsData {
   date: string
   created: number
+  errors: number
+}
+
+export interface FlashcardStatsResponse {
+  series: FlashcardStatsData[]
   errorRate: number
 }
 
 export interface SubscriptionStatsData {
-  plan: string
+  planName: string
   activeCount: number
-  revenue: number
+}
+
+export interface SubscriptionStatsResponse {
+  byPlan: SubscriptionStatsData[]
+  monthlyRevenue: number
+  currency: string
+}
+
+export interface AudioUsageData {
+  model: string
+  count: number
 }
 
 export interface EngagementStats {
   dau: number
   mau: number
+  dauMauRatio: number
   avgFlashcardsPerUser: number
-  audioUsage: number
+  audioUsage: AudioUsageData[]
 }
 
 export const statisticsApi = {
@@ -54,16 +74,16 @@ export const statisticsApi = {
     return response.data.data
   },
 
-  getUserGrowth: async (days: 7 | 30 | 90 = 30) => {
-    const response = await axios.get<ApiResponse<UserGrowthData[]>>(
+  getUserGrowth: async (days: -1 | 7 | 30 | 90 = 30) => {
+    const response = await axios.get<ApiResponse<UserGrowthResponse>>(
       '/dashboard/statistics/user-growth',
       { params: { days } }
     )
     return response.data.data
   },
 
-  getFlashcardStats: async (days: 7 | 30 | 90 = 30) => {
-    const response = await axios.get<ApiResponse<FlashcardStatsData[]>>(
+  getFlashcardStats: async (days: -1 | 7 | 30 | 90 = 30) => {
+    const response = await axios.get<ApiResponse<FlashcardStatsResponse>>(
       '/dashboard/statistics/flashcard-stats',
       { params: { days } }
     )
@@ -71,7 +91,7 @@ export const statisticsApi = {
   },
 
   getSubscriptionStats: async () => {
-    const response = await axios.get<ApiResponse<SubscriptionStatsData[]>>(
+    const response = await axios.get<ApiResponse<SubscriptionStatsResponse>>(
       '/dashboard/statistics/subscription-stats'
     )
     return response.data.data

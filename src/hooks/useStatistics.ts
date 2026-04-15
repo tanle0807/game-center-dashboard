@@ -12,7 +12,7 @@ export function useOverview() {
 }
 
 // Get user growth data
-export function useUserGrowth(days: 7 | 30 | 90 = 30) {
+export function useUserGrowth(days: -1 | 7 | 30 | 90 = 30) {
   return useQuery({
     queryKey: ['statistics', 'userGrowth', days],
     queryFn: async () => {
@@ -22,7 +22,7 @@ export function useUserGrowth(days: 7 | 30 | 90 = 30) {
 }
 
 // Get flashcard statistics
-export function useFlashcardStats(days: 7 | 30 | 90 = 30) {
+export function useFlashcardStats(days: -1 | 7 | 30 | 90 = 30) {
   return useQuery({
     queryKey: ['statistics', 'flashcardStats', days],
     queryFn: async () => {
