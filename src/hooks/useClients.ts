@@ -64,8 +64,39 @@ export function useRestoreClient(clientId: string) {
       return await clientUsersApi.restore(clientId)
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['client', clientId] })
       queryClient.invalidateQueries({ queryKey: ['clients'] })
     },
+  })
+}
+
+export function useClientSettings(clientId: string) {
+  return useQuery({
+    queryKey: ['client-settings', clientId],
+    queryFn: () => clientUsersApi.getSettings(clientId),
+    enabled: !!clientId,
+  })
+}
+
+export function useClientSubscriptions(clientId: string) {
+  return useQuery({
+    queryKey: ['client-subscriptions', clientId],
+    queryFn: () => clientUsersApi.getSubscriptions(clientId),
+    enabled: !!clientId,
+  })
+}
+
+export function useClientInvoices(clientId: string) {
+  return useQuery({
+    queryKey: ['client-invoices', clientId],
+    queryFn: () => clientUsersApi.getInvoices(clientId),
+    enabled: !!clientId,
+  })
+}
+
+export function useClientFlashcards(clientId: string, page = 1, limit = 20) {
+  return useQuery({
+    queryKey: ['client-flashcards', clientId, page, limit],
+    queryFn: () => clientUsersApi.getFlashcards(clientId, page, limit),
+    enabled: !!clientId,
   })
 }

@@ -5,6 +5,8 @@ import { AlertTriangle } from 'lucide-react'
 import { DataTable, Column } from '@/components/DataTable'
 import { Badge } from '@/components/Badge'
 
+import { Flashcard } from '@/api/clientUsers'
+
 export default function FlashcardListPage() {
   const [page, setPage] = useState(1)
   const [searchQuery, setSearchQuery] = useState('')
@@ -20,11 +22,32 @@ export default function FlashcardListPage() {
   const flashcards = data?.data || []
   const total = data?.total || 0
 
-  const columns: Column<any>[] = [
+  const columns: Column<Flashcard>[] = [
     {
       header: 'Word',
-      accessorKey: 'word',
-      className: 'font-bold text-gray-900',
+      cell: (item) => (
+        <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-gray-900">{item.word}</span>
+            <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded font-medium uppercase">{item.wordType}</span>
+          </div>
+          <span className="text-[11px] text-gray-400 font-serif italic">{item.pronunciation}</span>
+        </div>
+      )
+    },
+    { 
+      header: 'Translation', 
+      cell: (item) => <span className="font-medium text-blue-600">{item.wordTranslation}</span> 
+    },
+    { 
+      header: 'Meaning', 
+      cell: (item) => (
+        <div className="flex flex-col max-w-sm">
+          <p className="text-xs text-gray-600 line-clamp-2">{item.meaning}</p>
+          <p className="text-[10px] text-gray-400 line-clamp-1 italic">{item.meaningTranslation}</p>
+        </div>
+      ),
+      className: 'w-1/4'
     },
     {
       header: 'Status',
@@ -58,7 +81,11 @@ export default function FlashcardListPage() {
     },
     {
       header: 'Created At',
-      cell: (card) => new Date(card.createdAt).toLocaleDateString('en-GB'),
+      cell: (card) => (
+        <span className="text-xs text-gray-500 whitespace-nowrap">
+          {new Date(card.createdAt).toLocaleDateString('en-GB')}
+        </span>
+      ),
     },
   ]
 

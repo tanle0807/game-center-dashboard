@@ -1,8 +1,19 @@
 import { useParams, useNavigate } from 'react-router-dom'
-import { useClient, useDeleteClient, useSuspendClient, useRestoreClient } from '@/hooks/useClients'
+import {
+  useClient,
+  useDeleteClient,
+  useSuspendClient,
+  useRestoreClient,
+  useClientSettings,
+  useClientSubscriptions,
+  useClientInvoices,
+  useClientFlashcards
+} from '@/hooks/useClients'
 import { useState } from 'react'
 import { DetailPageLayout, DetailSection, DetailField, ActionsCard } from '@/components/DetailPageLayout'
 import { Badge } from '@/components/Badge'
+import { DataTable, Column } from '@/components/DataTable'
+import { ClientSetting, Subscription, Invoice, Flashcard } from '@/api/clientUsers'
 
 export default function ClientDetailPage() {
   const { clientId } = useParams()
@@ -14,6 +25,13 @@ export default function ClientDetailPage() {
   const { mutate: deleteClient, isPending: isDeleting } = useDeleteClient(clientId || '')
   const { mutate: suspendClient, isPending: isSuspending } = useSuspendClient(clientId || '')
   const { mutate: restoreClient, isPending: isRestoring } = useRestoreClient(clientId || '')
+
+  const { data: settings, isLoading: settingsLoading } = useClientSettings(clientId || '')
+  const { data: subscriptions, isLoading: subsLoading } = useClientSubscriptions(clientId || '')
+  const { data: invoices, isLoading: invoicesLoading } = useClientInvoices(clientId || '')
+
+  const [flashcardPage, setFlashcardPage] = useState(1)
+  const { data: flashcardsData, isLoading: flashcardsLoading } = useClientFlashcards(clientId || '', flashcardPage)
 
   if (loadError) {
     return (
@@ -58,12 +76,143 @@ export default function ClientDetailPage() {
   const statusVariant =
     client.status === 'active' ? 'success' : client.status === 'suspended' ? 'error' : 'default'
 
+  const subscriptionColumns: Column<Subscription>[] = [
+    {
+      header: 'Plan',
+      cell: (item) => (
+        <div className="flex flex-col">
+          <span className="font-bold">{item.planId?.displayName || 'N/A'}</span>
+          <span className="text-[10px] text-gray-400 font-mono">{item._id}</span>
+        </div>
+      )
+    },
+    {
+      header: 'Price',
+      cell: (item) => (
+        <span className="font-medium">
+          {item.planId?.price?.toLocaleString() || '0'} {item.planId?.currency || 'VND'}
+        </span>
+      )
+    },
+    {
+      header: 'Status',
+      cell: (item) => (
+        <Badge variant={item.status === 'active' ? 'success' : 'default'}>
+          {item.status}
+        </Badge>
+      )
+    },
+    {
+      header: 'Period',
+      cell: (item) => (
+        <div className="flex flex-col text-[11px] space-y-0.5 whitespace-nowrap">
+          <div className="flex justify-between gap-2">
+            <span className="text-gray-400">Start:</span>
+            <span className="font-medium">{new Date(item.currentPeriodStart).toLocaleDateString()}</span>
+          </div>
+          <div className="flex justify-between gap-2">
+            <span className="text-gray-400">End:</span>
+            <span className="font-medium">{new Date(item.currentPeriodEnd).toLocaleDateString()}</span>
+          </div>
+        </div>
+      )
+    },
+    {
+      header: 'Provider',
+      cell: (item) => (
+        <div className="flex flex-col">
+          <span className="capitalize font-medium">{item.provider}</span>
+          {item.appleEnvironment && (
+            <span className="text-[10px] text-gray-400 italic font-mono">Env: {item.appleEnvironment}</span>
+          )}
+        </div>
+      )
+    },
+    {
+      header: 'Auto-Renew',
+      cell: (item) => (
+        <Badge variant={!item.cancelAtPeriodEnd ? 'success' : 'warning'}>
+          {!item.cancelAtPeriodEnd ? 'Yes' : 'No'}
+        </Badge>
+      )
+    },
+    {
+      header: 'Created',
+      cell: (item) => (
+        <span className="text-xs text-gray-500">
+          {new Date(item.createdAt).toLocaleDateString()}
+        </span>
+      )
+    },
+  ]
+
+  const invoiceColumns: Column<Invoice>[] = [
+    { header: 'Amount', cell: (item) => `${item.amount / 100} ${item.currency.toUpperCase()}` },
+    {
+      header: 'Status',
+      cell: (item) => <Badge variant={item.status === 'paid' ? 'success' : 'info'}>{item.status}</Badge>
+    },
+    { header: 'Created', cell: (item) => new Date(item.createdAt).toLocaleDateString() },
+    {
+      header: 'Action',
+      cell: (item) => (
+        <a href={item.invoiceUrl} target="_blank" rel="noreferrer" className="text-blue-600 hover:underline">
+          View Receipt
+        </a>
+      )
+    },
+  ]
+
+  const flashcardColumns: Column<Flashcard>[] = [
+    {
+      header: 'Word',
+      cell: (item) => (
+        <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <span className="font-bold text-gray-900">{item.word}</span>
+            <span className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded font-medium uppercase">{item.wordType}</span>
+          </div>
+          <span className="text-[11px] text-gray-400 font-serif italic">{item.pronunciation}</span>
+        </div>
+      )
+    },
+    {
+      header: 'Translation',
+      cell: (item) => <span className="font-medium text-blue-600">{item.wordTranslation}</span>
+    },
+    {
+      header: 'Meaning',
+      cell: (item) => (
+        <div className="flex flex-col max-w-sm">
+          <p className="text-xs text-gray-600 line-clamp-2">{item.meaning}</p>
+          <p className="text-[10px] text-gray-400 line-clamp-1 italic">{item.meaningTranslation}</p>
+        </div>
+      ),
+      className: 'w-1/3'
+    },
+    {
+      header: 'Status',
+      cell: (item) => (
+        <Badge variant={item.status === 'active' ? 'success' : 'default'}>
+          {item.status}
+        </Badge>
+      )
+    },
+    {
+      header: 'Created',
+      cell: (item) => (
+        <span className="text-xs text-gray-500 whitespace-nowrap">
+          {new Date(item.createdAt).toLocaleDateString()}
+        </span>
+      )
+    },
+  ]
+
   return (
     <>
       <DetailPageLayout
         title="Client Details"
         backTo="/dashboard/clients"
-        headerExtra={<Badge variant={statusVariant}>{client.status}</Badge>}
         actions={
           <ActionsCard
             footer={<p>Created: {new Date(client.createdAt).toLocaleString()}</p>}
@@ -103,9 +252,12 @@ export default function ClientDetailPage() {
         <DetailSection title="Account Information">
           <div className="space-y-5">
             <DetailField label="Email">{client.email}</DetailField>
-            <DetailField label="OAuth Provider">
-              <span className="capitalize">{client.oauthProvider}</span>
-            </DetailField>
+            <div className="grid grid-cols-2 gap-6">
+              <DetailField label="Nickname">{`${client.avatarId?.name} ${client.nicknameId?.name}` || 'N/A'}</DetailField>
+              <DetailField label="OAuth Provider">
+                <span className="capitalize">{client.oauthProvider}</span>
+              </DetailField>
+            </div>
             <div className="grid grid-cols-2 gap-6">
               <DetailField label="Status">
                 <Badge variant={statusVariant}>{client.status}</Badge>
@@ -122,6 +274,78 @@ export default function ClientDetailPage() {
               </div>
             )}
           </div>
+        </DetailSection>
+
+        <DetailSection title="Settings">
+          {settings ? (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
+                <DetailField label="Daily Goal">{settings.dailyGoal} flashcards</DetailField>
+                <DetailField label="Vocabulary Goal">{settings.vocabularyGoal} words</DetailField>
+                <DetailField label="Language">
+                  <Badge variant="info" className="uppercase font-bold">{settings.language}</Badge>
+                </DetailField>
+                <DetailField label="Timezone">{settings.timezone}</DetailField>
+                <DetailField label="Daily Reminder">{settings.dailyReminderTime}</DetailField>
+                <DetailField label="Audio Speed">{settings.playbackSpeed}x</DetailField>
+              </div>
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 pt-4 border-t border-gray-50">
+                <DetailField label="Reminders">{settings.reminderEnabled ? 'Enabled' : 'Disabled'}</DetailField>
+                <DetailField label="App Sound">{settings.appSoundEnabled ? 'Enabled' : 'Disabled'}</DetailField>
+                <DetailField label="Dark Mode">{settings.darkModeEnabled ? 'Enabled' : 'Disabled'}</DetailField>
+                <DetailField label="Vibration">{settings.vibrationEnabled ? 'Enabled' : 'Disabled'}</DetailField>
+              </div>
+
+              <div className="pt-4 border-t border-gray-50">
+                <DetailField label="Interest Topics">
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    {settings.interestTopics?.length > 0 ? (
+                      settings.interestTopics.map((topic, i) => (
+                        <Badge key={i} variant="info" className="bg-gray-50">{topic}</Badge>
+                      ))
+                    ) : (
+                      <span className="text-gray-400">No topics selected</span>
+                    )}
+                  </div>
+                </DetailField>
+              </div>
+            </div>
+          ) : (
+            <div className="text-center py-8 text-gray-500 italic bg-gray-50/50 rounded-xl">
+              {settingsLoading ? 'Loading settings...' : 'No settings configuration found'}
+            </div>
+          )}
+        </DetailSection>
+
+        <DetailSection title="Subscriptions">
+          <DataTable
+            columns={subscriptionColumns}
+            data={subscriptions || []}
+            isLoading={subsLoading}
+            emptyMessage="No subscriptions found"
+          />
+        </DetailSection>
+
+        <DetailSection title="Invoices">
+          <DataTable
+            columns={invoiceColumns}
+            data={invoices || []}
+            isLoading={invoicesLoading}
+            emptyMessage="No invoices found"
+          />
+        </DetailSection>
+
+        <DetailSection title="Flashcards">
+          <DataTable
+            columns={flashcardColumns}
+            data={flashcardsData?.data || []}
+            isLoading={flashcardsLoading}
+            total={flashcardsData?.total || 0}
+            page={flashcardPage}
+            onPageChange={setFlashcardPage}
+            emptyMessage="No flashcards found"
+          />
         </DetailSection>
       </DetailPageLayout>
 
