@@ -1,3 +1,4 @@
+
 import axios from './axios'
 import { ApiResponse } from '@/types'
 
@@ -44,7 +45,7 @@ export interface SubscriptionTransactionInfo {
 }
 
 export interface Subscription {
-  originalTransactionId: ReactNode
+  originalTransactionId: string
   _id: string
   userId: {
     _id: string

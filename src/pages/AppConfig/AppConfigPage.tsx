@@ -1,9 +1,7 @@
 import { useState, useEffect } from 'react'
-import { Button } from '@/components/Button'
 import { useAppConfig, useUpdateAppConfig } from '@/hooks/useAppConfig'
 import { UpdateAppConfigRequest } from '@/api'
-import { Settings, Smartphone, Rocket, Info, CheckCircle2, AlertCircle } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { Settings, Rocket, CheckCircle2, AlertCircle, Smartphone, Info } from 'lucide-react'
 
 export default function AppConfigPage() {
   const { data: currentConfig, isLoading } = useAppConfig()

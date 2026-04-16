@@ -7,12 +7,10 @@ import {
   useSubscriptionStats,
   useEngagement,
 } from '@/hooks/useStatistics'
-import { UserGrowthData, UserGrowthResponse, FlashcardStatsData, SubscriptionStatsData } from '@/api'
 import { cn } from '@/lib/utils'
-import { Badge } from '@/components/Badge'
 import {
   TrendingUp, Users, BookOpen, CreditCard, Calendar, Activity,
-  Zap, Headphones, Trash2, ShieldAlert, Archive, CheckCircle2, Clock, XCircle
+  Zap, Headphones, Trash2, Archive, CheckCircle2, Clock, XCircle
 } from 'lucide-react'
 import {
   BarChart,
@@ -399,7 +397,7 @@ export default function StatisticsPage() {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-white/90 backdrop-blur-md border border-gray-100 p-4 rounded-2xl shadow-2xl space-y-1">
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{label != null ? new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</p>
                             <div className="flex items-center gap-2">
                               <p className="text-xl font-black text-gray-900">
                                 {Number(payload[0].value).toLocaleString()}
@@ -420,7 +418,7 @@ export default function StatisticsPage() {
                     animationDuration={1500}
                     animationEasing="ease-out"
                   >
-                    {(revenueGrowth?.series || []).map((entry, index) => (
+                    {(revenueGrowth?.series || []).map((_entry, index) => (
                       <Cell
                         key={`cell-${index}`}
                         className="hover:opacity-80 transition-opacity cursor-pointer"
@@ -491,7 +489,7 @@ export default function StatisticsPage() {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-white/90 backdrop-blur-md border border-gray-100 p-4 rounded-2xl shadow-2xl space-y-1">
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{label != null ? new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</p>
                             <div className="flex items-center gap-2">
                               <p className="text-xl font-black text-gray-900">+{payload[0].value}</p>
                               <p className="text-xs font-bold text-gray-500">Users Joined</p>
@@ -510,7 +508,7 @@ export default function StatisticsPage() {
                     animationDuration={1500}
                     animationEasing="ease-out"
                   >
-                    {(userGrowth?.series || []).map((entry, index) => (
+                    {(userGrowth?.series || []).map((_entry, index) => (
                       <Cell
                         key={`cell-${index}`}
                         className="hover:opacity-80 transition-opacity cursor-pointer"
@@ -575,7 +573,7 @@ export default function StatisticsPage() {
                       if (active && payload && payload.length) {
                         return (
                           <div className="bg-white/90 backdrop-blur-md border border-gray-100 p-4 rounded-2xl shadow-2xl space-y-3">
-                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{label != null ? new Date(label).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : ''}</p>
                             <div className="space-y-2">
                               {payload.map((entry, index) => (
                                 <div key={index} className="flex items-center justify-between gap-8">

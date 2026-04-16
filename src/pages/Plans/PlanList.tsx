@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
-import { Plus, Loader2, Trash2, Edit3, Save, CheckCircle2 } from 'lucide-react'
+import { Plus, Loader2, Trash2, Save, CheckCircle2 } from 'lucide-react'
 import { Button } from '@/components/Button'
 import { usePlans, useCreatePlan, useDeletePlan, usePlanFeatures, useUpdatePlanFeature } from '@/hooks/useSubscriptions'
 import { Plan, CreatePlanRequest, PlanFeature } from '@/api'
@@ -11,7 +10,7 @@ import { cn } from '@/lib/utils'
 function PlanCard({ plan, onDelete }: { plan: Plan; onDelete: (id: string, name: string) => void }) {
   const { data: features, isLoading: featuresLoading } = usePlanFeatures(plan._id)
   const updateMutation = useUpdatePlanFeature(plan._id)
-  
+
   const [localFeatures, setLocalFeatures] = useState<PlanFeature[]>([])
   const [isDirty, setIsDirty] = useState(false)
   const [successMessage, setSuccessMessage] = useState<string | null>(null)
@@ -67,7 +66,7 @@ function PlanCard({ plan, onDelete }: { plan: Plan; onDelete: (id: string, name:
   }
 
   return (
-    <div 
+    <div
       className={cn(
         "group relative bg-white rounded-3xl border border-gray-100 shadow-sm transition-all duration-300 overflow-hidden",
         "hover:shadow-2xl hover:shadow-blue-500/5 hover:-translate-y-1 hover:border-blue-100",
@@ -103,15 +102,15 @@ function PlanCard({ plan, onDelete }: { plan: Plan; onDelete: (id: string, name:
         </div>
 
         <div className="flex gap-2">
-           <Button 
-            variant="ghost" 
-            size="sm" 
+          <Button
+            variant="ghost"
+            size="sm"
             className="h-8 px-2 text-gray-400 hover:text-red-600 hover:bg-red-50"
             onClick={() => onDelete(plan._id, plan.displayName)}
-           >
-             <Trash2 size={14} className="mr-1.5" />
-             Delete
-           </Button>
+          >
+            <Trash2 size={14} className="mr-1.5" />
+            Delete
+          </Button>
         </div>
       </div>
 
@@ -121,7 +120,7 @@ function PlanCard({ plan, onDelete }: { plan: Plan; onDelete: (id: string, name:
           <h4 className="text-xs font-bold text-gray-400 uppercase tracking-widest">Plan Features & Limits</h4>
           <div className="h-px bg-gray-100 flex-1" />
         </div>
-        
+
         {featuresLoading ? (
           <div className="flex justify-center py-6">
             <Loader2 className="w-6 h-6 text-blue-500 animate-spin" />
@@ -140,7 +139,7 @@ function PlanCard({ plan, onDelete }: { plan: Plan; onDelete: (id: string, name:
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[9px] font-bold text-gray-400 uppercase tracking-tight truncate leading-none mb-1">{meta.label}</p>
-                      <input 
+                      <input
                         type="number"
                         value={value}
                         onChange={(e) => handleValueChange(key, e.target.value)}
@@ -157,18 +156,18 @@ function PlanCard({ plan, onDelete }: { plan: Plan; onDelete: (id: string, name:
 
       {/* Actions Footer */}
       <div className="p-8 pt-0">
-        <Button 
+        <Button
           className={cn(
             "w-full py-6 rounded-2xl font-bold transition-all duration-300",
-            isDirty 
-              ? "bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/30" 
+            isDirty
+              ? "bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/30"
               : "bg-gray-100 text-gray-400 hover:bg-gray-100 shadow-none cursor-default"
           )}
           onClick={handleSave}
           disabled={!isDirty || updateMutation.isPending}
         >
           {updateMutation.isPending ? (
-             <Loader2 size={20} className="animate-spin" />
+            <Loader2 size={20} className="animate-spin" />
           ) : (
             <div className="flex items-center gap-2">
               <Save size={18} />
@@ -329,10 +328,10 @@ export default function PlanListPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
           {plans?.map((plan) => (
-            <PlanCard 
-              key={plan._id} 
-              plan={plan} 
-              onDelete={(id, name) => setDeleteConfirm({ id, name })} 
+            <PlanCard
+              key={plan._id}
+              plan={plan}
+              onDelete={(id, name) => setDeleteConfirm({ id, name })}
             />
           ))}
         </div>
@@ -347,7 +346,7 @@ export default function PlanListPage() {
             </div>
             <h3 className="text-2xl font-bold text-gray-900 mb-2">Delete Plan?</h3>
             <p className="text-gray-500 leading-relaxed mb-8">
-              Are you sure you want to delete <strong className="text-gray-900">{deleteConfirm.name}</strong>? 
+              Are you sure you want to delete <strong className="text-gray-900">{deleteConfirm.name}</strong>?
               This action cannot be undone and may affect existing subscribers.
             </p>
             <div className="grid grid-cols-2 gap-4">

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/Button'
 import { useBroadcastNotification, useSendToUser, useSendToFilter } from '@/hooks/useNotifications'
-import { Bell, User, Users, Filter, Send, CheckCircle2, Smartphone, Globe, Shield } from 'lucide-react'
+import { Bell, User, Users, Filter, Send, CheckCircle2, Globe, Shield } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 export default function NotificationsPage() {
@@ -106,8 +106,8 @@ export default function NotificationsPage() {
             {tab === 'broadcast' && (
               <form onSubmit={handleBroadcastSubmit} className="space-y-8">
                 <div className="space-y-6">
-                  <FormInput label="Notification Title" value={broadcastForm.title} onChange={(v) => setBroadcastForm(f => ({...f, title: v}))} placeholder="What's the headline?" />
-                  <FormTextArea label="Notification Body" value={broadcastForm.body} onChange={(v) => setBroadcastForm(f => ({...f, body: v}))} placeholder="Draft your content here..." />
+                  <FormInput label="Notification Title" value={broadcastForm.title} onChange={(v) => setBroadcastForm(f => ({ ...f, title: v }))} placeholder="What's the headline?" />
+                  <FormTextArea label="Notification Body" value={broadcastForm.body} onChange={(v) => setBroadcastForm(f => ({ ...f, body: v }))} placeholder="Draft your content here..." />
                 </div>
                 <Button type="submit" size="lg" disabled={broadcastMutation.isPending} className="w-full py-6 rounded-2xl font-black text-lg gap-3">
                   <Send className="w-5 h-5" />
@@ -119,9 +119,9 @@ export default function NotificationsPage() {
             {tab === 'user' && (
               <form onSubmit={handleUserSubmit} className="space-y-8">
                 <div className="space-y-6">
-                  <FormInput label="Target User ID" value={userForm.userId} onChange={(v) => setUserForm(f => ({...f, userId: v}))} placeholder="Enter the recipient's unique ID" />
-                  <FormInput label="Notification Title" value={userForm.title} onChange={(v) => setUserForm(f => ({...f, title: v}))} placeholder="What's the headline?" />
-                  <FormTextArea label="Notification Body" value={userForm.body} onChange={(v) => setUserForm(f => ({...f, body: v}))} placeholder="Draft your content here..." />
+                  <FormInput label="Target User ID" value={userForm.userId} onChange={(v) => setUserForm(f => ({ ...f, userId: v }))} placeholder="Enter the recipient's unique ID" />
+                  <FormInput label="Notification Title" value={userForm.title} onChange={(v) => setUserForm(f => ({ ...f, title: v }))} placeholder="What's the headline?" />
+                  <FormTextArea label="Notification Body" value={userForm.body} onChange={(v) => setUserForm(f => ({ ...f, body: v }))} placeholder="Draft your content here..." />
                 </div>
                 <Button type="submit" size="lg" disabled={sendToUserMutation.isPending} className="w-full py-6 rounded-2xl font-black text-lg gap-3">
                   <Send className="w-5 h-5" />
@@ -133,35 +133,35 @@ export default function NotificationsPage() {
             {tab === 'filter' && (
               <form onSubmit={handleFilterSubmit} className="space-y-8">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                   <div className="space-y-2">
-                      <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Device Platform</label>
-                      <select
-                        value={filterForm.platform}
-                        onChange={(e) => setFilterForm(f => ({...f, platform: e.target.value as any}))}
-                        className="w-full px-5 py-4 bg-gray-50 border-none rounded-2xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 transition-all outline-none"
-                      >
-                        <option value="">All Ecosystems</option>
-                        <option value="ios">iOS / Apple</option>
-                        <option value="android">Android / Google</option>
-                        <option value="web">Web Browser</option>
-                      </select>
-                   </div>
-                   <div className="flex items-center gap-4 p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 mt-6">
-                      <label className="relative inline-flex items-center cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={filterForm.hasActiveSubscription}
-                          onChange={(e) => setFilterForm(f => ({...f, hasActiveSubscription: e.target.checked}))}
-                          className="sr-only peer"
-                        />
-                        <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
-                      </label>
-                      <span className="text-xs font-bold text-emerald-900">Paid Subscribers Only</span>
-                   </div>
+                  <div className="space-y-2">
+                    <label className="block text-xs font-bold text-gray-400 uppercase tracking-widest ml-1">Device Platform</label>
+                    <select
+                      value={filterForm.platform}
+                      onChange={(e) => setFilterForm(f => ({ ...f, platform: e.target.value as any }))}
+                      className="w-full px-5 py-4 bg-gray-50 border-none rounded-2xl text-sm font-semibold focus:ring-2 focus:ring-blue-500 transition-all outline-none"
+                    >
+                      <option value="">All Ecosystems</option>
+                      <option value="ios">iOS / Apple</option>
+                      <option value="android">Android / Google</option>
+                      <option value="web">Web Browser</option>
+                    </select>
+                  </div>
+                  <div className="flex items-center gap-4 p-4 bg-emerald-50/50 rounded-2xl border border-emerald-100 mt-6">
+                    <label className="relative inline-flex items-center cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={filterForm.hasActiveSubscription}
+                        onChange={(e) => setFilterForm(f => ({ ...f, hasActiveSubscription: e.target.checked }))}
+                        className="sr-only peer"
+                      />
+                      <div className="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </label>
+                    <span className="text-xs font-bold text-emerald-900">Paid Subscribers Only</span>
+                  </div>
                 </div>
                 <div className="space-y-6">
-                  <FormInput label="Notification Title" value={filterForm.title} onChange={(v) => setFilterForm(f => ({...f, title: v}))} placeholder="What's the headline?" />
-                  <FormTextArea label="Notification Body" value={filterForm.body} onChange={(v) => setFilterForm(f => ({...f, body: v}))} placeholder="Draft your content here..." />
+                  <FormInput label="Notification Title" value={filterForm.title} onChange={(v) => setFilterForm(f => ({ ...f, title: v }))} placeholder="What's the headline?" />
+                  <FormTextArea label="Notification Body" value={filterForm.body} onChange={(v) => setFilterForm(f => ({ ...f, body: v }))} placeholder="Draft your content here..." />
                 </div>
                 <Button type="submit" size="lg" disabled={sendToFilterMutation.isPending} className="w-full py-6 rounded-2xl font-black text-lg gap-3">
                   <Send className="w-5 h-5" />
@@ -174,29 +174,29 @@ export default function NotificationsPage() {
 
         {/* Info Area */}
         <div className="lg:col-span-4 space-y-8">
-           <div className="bg-indigo-50/50 rounded-[2rem] p-8 border border-indigo-100 flex flex-col gap-6">
-              <div className="p-4 bg-white rounded-2xl w-fit shadow-sm text-indigo-600">
-                <Globe className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-xl font-extrabold text-indigo-900 mb-2">Global Reach</h3>
-                <p className="text-indigo-800/60 text-sm font-medium leading-relaxed">
-                  Notifications sent via the Broadcast tab will be delivered to every registered device token in our database across all platforms.
-                </p>
-              </div>
-           </div>
+          <div className="bg-indigo-50/50 rounded-[2rem] p-8 border border-indigo-100 flex flex-col gap-6">
+            <div className="p-4 bg-white rounded-2xl w-fit shadow-sm text-indigo-600">
+              <Globe className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-extrabold text-indigo-900 mb-2">Global Reach</h3>
+              <p className="text-indigo-800/60 text-sm font-medium leading-relaxed">
+                Notifications sent via the Broadcast tab will be delivered to every registered device token in our database across all platforms.
+              </p>
+            </div>
+          </div>
 
-           <div className="bg-emerald-50/50 rounded-[2rem] p-8 border border-emerald-100 flex flex-col gap-6">
-              <div className="p-4 bg-white rounded-2xl w-fit shadow-sm text-emerald-600">
-                <Shield className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-xl font-extrabold text-emerald-900 mb-2">Safe Delivery</h3>
-                <p className="text-emerald-800/60 text-sm font-medium leading-relaxed">
-                  We leverage Firebase Cloud Messaging (FCM) to ensure high delivery rates and battery-efficient wake cycles for user devices.
-                </p>
-              </div>
-           </div>
+          <div className="bg-emerald-50/50 rounded-[2rem] p-8 border border-emerald-100 flex flex-col gap-6">
+            <div className="p-4 bg-white rounded-2xl w-fit shadow-sm text-emerald-600">
+              <Shield className="w-6 h-6" />
+            </div>
+            <div>
+              <h3 className="text-xl font-extrabold text-emerald-900 mb-2">Safe Delivery</h3>
+              <p className="text-emerald-800/60 text-sm font-medium leading-relaxed">
+                We leverage Firebase Cloud Messaging (FCM) to ensure high delivery rates and battery-efficient wake cycles for user devices.
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
