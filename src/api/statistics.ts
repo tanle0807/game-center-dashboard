@@ -96,10 +96,10 @@ export const statisticsApi = {
     return response.data.data
   },
 
-  getRevenueGrowth: async (days: -1 | 7 | 30 | 90 = 30) => {
+  getRevenueGrowth: async (days: -1 | 7 | 30 | 90 = 30, currency?: string) => {
     const response = await axios.get<ApiResponse<RevenueGrowthResponse>>(
       '/dashboard/statistics/revenue-growth',
-      { params: { days } }
+      { params: { days, ...(currency ? { currency } : {}) } }
     )
     return response.data.data
   },

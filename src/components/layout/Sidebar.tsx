@@ -18,16 +18,16 @@ import { cn } from '@/lib/utils'
 
 const NAV_ITEMS = [
   { label: 'Statistics', icon: BarChart2, to: '/dashboard/statistics', end: true },
-  { label: 'Clients Management', icon: UserCheck, to: '/dashboard/clients', end: false },
+  { label: 'Clients', icon: UserCheck, to: '/dashboard/clients', end: false },
   { label: 'Flashcards', icon: Layers, to: '/dashboard/flashcards', end: false },
   { label: 'Topics', icon: BookOpen, to: '/dashboard/topics', end: false },
   { label: 'Content', icon: FileText, to: '/dashboard/content', end: false },
   { label: 'Plans', icon: CreditCard, to: '/dashboard/plans', end: false },
   { label: 'Subscriptions', icon: Package, to: '/dashboard/subscriptions', end: false },
   { label: 'Notifications', icon: Bell, to: '/dashboard/notifications', end: true },
-  { label: 'Users Management', icon: Users, to: '/dashboard/users', end: false },
   { label: 'App Config', icon: Settings, to: '/dashboard/app-config', end: true },
   { label: 'Dashboard', icon: LayoutDashboard, to: '/dashboard', end: true },
+  { label: 'Admins', icon: Users, to: '/dashboard/users', end: false },
 ]
 
 interface SidebarProps {

@@ -22,11 +22,11 @@ export function useUserGrowth(days: -1 | 7 | 30 | 90 = 30) {
 }
 
 // Get revenue growth data
-export function useRevenueGrowth(days: -1 | 7 | 30 | 90 = 30) {
+export function useRevenueGrowth(days: -1 | 7 | 30 | 90 = 30, currency?: string) {
   return useQuery({
-    queryKey: ['statistics', 'revenueGrowth', days],
+    queryKey: ['statistics', 'revenueGrowth', days, currency],
     queryFn: async () => {
-      return await statisticsApi.getRevenueGrowth(days)
+      return await statisticsApi.getRevenueGrowth(days, currency)
     },
   })
 }

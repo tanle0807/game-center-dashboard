@@ -47,10 +47,11 @@ const formatValue = (val: any): any => {
 
 export default function StatisticsPage() {
   const [dateRange, setDateRange] = useState<DateRange>(30)
+  const [revenueCurrency, setRevenueCurrency] = useState<string>('VND')
 
   const { data: overview, isLoading: overviewLoading } = useOverview()
   const { data: userGrowth, isFetching: userGrowthFetching } = useUserGrowth(dateRange)
-  const { data: revenueGrowth, isFetching: revenueGrowthFetching } = useRevenueGrowth(dateRange)
+  const { data: revenueGrowth, isFetching: revenueGrowthFetching } = useRevenueGrowth(dateRange, revenueCurrency || undefined)
   const { data: flashcardStats, isFetching: flashcardStatsFetching } = useFlashcardStats(dateRange)
   const { data: subscriptionStats, isLoading: subscriptionStatsLoading } = useSubscriptionStats(-1)
   const { data: engagement, isLoading: engagementLoading } = useEngagement()
@@ -81,7 +82,7 @@ export default function StatisticsPage() {
             <h2 className="text-xl font-bold text-gray-800">Revenue Mix</h2>
           </div>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-6">
           {/* Total Revenue Card */}
           {(subscriptionStats?.revenues || []).length > 0 && (
             <div className="bg-white rounded-3xl border border-emerald-100 p-6 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
@@ -103,11 +104,11 @@ export default function StatisticsPage() {
                   const displayCurrency = isVnd ? 'VND' : rev.currency;
 
                   return (
-                    <div key={idx} className="flex justify-between items-end border-b border-gray-50 last:border-0 pb-4 last:pb-0">
-                      <p className="text-4xl font-black text-gray-900 tabular-nums leading-none tracking-tight">
+                    <div key={idx} className="flex justify-end items-end gap-3 border-b border-gray-50 last:border-0 pb-4 last:pb-0">
+                      <p className="text-4xl font-black text-gray-900 tabular-nums leading-none tracking-tight text-right flex-grow">
                         {displayTotal.toLocaleString()}
                       </p>
-                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">
+                      <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1 min-w-[32px] text-right">
                         {displayCurrency}
                       </p>
                     </div>
@@ -117,23 +118,7 @@ export default function StatisticsPage() {
             </div>
           )}
 
-          {(subscriptionStats?.byPlan || []).map((stat: SubscriptionStatsData, idx: number) => (
-            <div key={idx} className="bg-white rounded-3xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all group">
-              <div className="flex justify-between items-center mb-4">
-                <h3 className="text-lg font-extrabold text-gray-900 group-hover:text-amber-600 transition-colors">{stat.planName}</h3>
-                <Badge variant={stat.planName.toLowerCase() === 'free' ? 'default' : 'success'}>Plan</Badge>
-              </div>
-              <div className="flex items-end justify-between">
-                <div className="space-y-1">
-                  <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider leading-none">Active Subs</p>
-                  <p className="text-3xl font-black text-gray-900 tabular-nums leading-none">{stat.activeCount.toLocaleString()}</p>
-                </div>
-                <div className="w-16 h-1 bg-gray-50 rounded-full overflow-hidden">
-                  <div className="h-full bg-amber-400" style={{ width: '45%' }} />
-                </div>
-              </div>
-            </div>
-          ))}
+
         </div>
       </div>
 
@@ -208,6 +193,7 @@ export default function StatisticsPage() {
                     <TrendingUp className="w-3 h-3" /> This Month
                   </p>
                 </div>
+                <div className="hidden lg:block" />
 
                 {/* Engagement Metrics */}
                 {engagement && (
@@ -352,9 +338,19 @@ export default function StatisticsPage() {
               <TrendingUp className="w-5 h-5 text-emerald-500" />
               <h2 className="text-xl font-bold text-gray-800">Revenue Growth</h2>
             </div>
-            <div className="flex items-center gap-1.5 bg-emerald-50/50 px-3 py-1 rounded-full border border-emerald-100/50">
-              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Financial</span>
+            <div className="flex items-center gap-3">
+              <select
+                value={revenueCurrency}
+                onChange={(e) => setRevenueCurrency(e.target.value)}
+                className="bg-white border border-gray-200 text-gray-700 text-sm rounded-xl focus:ring-emerald-500 focus:border-emerald-500 block px-3 py-1.5 shadow-sm outline-none font-medium transition-all"
+              >
+                <option value="VND">VND</option>
+                <option value="USD">USD</option>
+              </select>
+              <div className="flex items-center gap-1.5 bg-emerald-50/50 px-3 py-1.5 rounded-xl border border-emerald-100/50">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider">Financial</span>
+              </div>
             </div>
           </div>
 

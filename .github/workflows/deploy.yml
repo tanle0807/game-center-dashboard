@@ -1,0 +1,40 @@
+name: Build and Deploy Vite App via SSH (rsync)
+
+on:
+  push:
+    branches:
+      - main # Lưu ý: Nếu nhánh chính của bạn là master thì đổi lại thành master
+      
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install Dependencies
+        run: npm install
+
+      - name: Build Application
+        run: npm run build
+        env:
+          # Truyền biến môi trường vào lúc build
+          VITE_API_URL: ${{ secrets.VITE_API_URL }}
+
+      - name: Deploy via rsync
+        uses: burnett01/rsync-deployments@7.0.1
+        with:
+          # Đã xoá các rule `--include` và `--exclude` thừa. 
+          # -avz --delete sẽ tự động đồng bộ mọi file JS, CSS, HTML sang server và xóa các file cũ không còn dùng
+          switches: -avz --delete
+          path: dist/ # QUAN TRỌNG: Phải deploy thư mục 'dist/' là kết quả sau khi build
+          remote_path: /var/www/html/flashca_admin # Chỉnh lại folder trên server tùy ý
+          remote_host: ${{ secrets.DEPLOY_HOST }}
+          remote_user: ${{ secrets.DEPLOY_USER }}
+          remote_key: ${{ secrets.DEPLOY_KEY }}
