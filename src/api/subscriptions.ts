@@ -45,12 +45,11 @@ export interface SubscriptionTransactionInfo {
 }
 
 export interface Subscription {
-  originalTransactionId: string
   _id: string
   userId: {
     _id: string
     email: string
-    nickname: string
+    nickname?: string
     avatarId?: {
       _id: string
       name: string
@@ -60,17 +59,19 @@ export interface Subscription {
       _id: string
       name: string
     }
-  }
+  } | string
   planId: Plan
   provider: string
-  providerRefId: string
-  appleEnvironment?: string
-  status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'expired'
+  providerRefId: string | null
+  appleEnvironment?: string | null
+  status: 'trialing' | 'active' | 'past_due' | 'canceled' | 'unpaid' | 'incomplete' | 'expired' | string
   currentPeriodStart: string
   currentPeriodEnd: string
   cancelAtPeriodEnd: boolean
   canceledAt: string | null
-  latestTransactionInfo?: SubscriptionTransactionInfo
+  trialEnd: string | null
+  originalTransactionId: string | null
+  latestTransactionInfo?: SubscriptionTransactionInfo | null
   invoices?: Invoice[]
   planFeatures?: PlanFeature[]
   createdAt: string
@@ -83,29 +84,30 @@ export interface Invoice {
   subscriptionId: string
   amount: number
   currency: string
-  status: 'pending' | 'paid' | 'failed'
+  status: 'pending' | 'paid' | 'failed' | string
   providerInvoiceId: string
   billingReason: string
   paidAt: string | null
-  originalTransactionId?: string
-  webOrderLineItemId?: string
-  bundleId?: string
-  productId?: string
-  subscriptionGroupIdentifier?: string
-  purchaseDate?: string
-  originalPurchaseDate?: string
-  expiresDate?: string
-  quantity?: number
-  transactionType?: string
-  deviceVerification?: string
-  deviceVerificationNonce?: string
-  inAppOwnershipType?: string
-  signedDate?: string
-  environment?: string
-  transactionReason?: string
-  storefront?: string
-  storefrontId?: string
-  appTransactionId?: string
+  originalTransactionId?: string | null
+  webOrderLineItemId?: string | null
+  bundleId?: string | null
+  productId?: string | null
+  subscriptionGroupIdentifier?: string | null
+  purchaseDate?: string | null
+  originalPurchaseDate?: string | null
+  expiresDate?: string | null
+  quantity?: number | null
+  transactionType?: string | null
+  deviceVerification?: string | null
+  deviceVerificationNonce?: string | null
+  inAppOwnershipType?: string | null
+  signedDate?: string | null
+  environment?: string | null
+  transactionReason?: string | null
+  storefront?: string | null
+  storefrontId?: string | null
+  appTransactionId?: string | null
+  invoiceUrl: string
   createdAt: string
   updatedAt: string
 }

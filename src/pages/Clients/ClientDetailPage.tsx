@@ -1,30 +1,32 @@
-import { useParams, useNavigate } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import {
   useClient,
   useDeleteClient,
-  useSuspendClient,
-  useRestoreClient,
   useClientSettings,
   useClientSubscriptions,
   useClientInvoices,
-  useClientFlashcards
+  useClientFlashcards,
+  useAddSubscription
 } from '@/hooks/useClients'
 import { useState } from 'react'
 import { DetailPageLayout, DetailSection, DetailField, ActionsCard } from '@/components/DetailPageLayout'
 import { Badge } from '@/components/Badge'
 import { DataTable, Column } from '@/components/DataTable'
-import { ClientSetting, Subscription, Invoice, Flashcard } from '@/api/clientUsers'
+import { SubscriptionPeriod } from '@/api/clientUsers'
+import { Invoice, Subscription } from '@/api/subscriptions'
+import { Flashcard } from '@/api/flashcards'
 
 export default function ClientDetailPage() {
   const { clientId } = useParams()
-  const navigate = useNavigate()
   const [error, setError] = useState<string>('')
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false)
+  const [showAddSubscription, setShowAddSubscription] = useState(false)
+  const [subscriptionStep, setSubscriptionStep] = useState(1)
+  const [selectedPeriod, setSelectedPeriod] = useState<SubscriptionPeriod>(SubscriptionPeriod.MONTH)
 
   const { data: client, isLoading, error: loadError } = useClient(clientId || '')
-  const { mutate: deleteClient, isPending: isDeleting } = useDeleteClient(clientId || '')
-  const { mutate: suspendClient, isPending: isSuspending } = useSuspendClient(clientId || '')
-  const { mutate: restoreClient, isPending: isRestoring } = useRestoreClient(clientId || '')
+  const { isPending: isDeleting } = useDeleteClient(clientId || '')
+  const { mutate: addSubscription, isPending: isAddingSubscription } = useAddSubscription(clientId || '')
 
   const { data: settings, isLoading: settingsLoading } = useClientSettings(clientId || '')
   const { data: subscriptions, isLoading: subsLoading } = useClientSubscriptions(clientId || '')
@@ -51,25 +53,38 @@ export default function ClientDetailPage() {
     return <div className="p-8 text-center">Client not found</div>
   }
 
-  const handleDelete = () => {
-    deleteClient(undefined, {
-      onSuccess: () => navigate('/dashboard/clients'),
-      onError: (err: any) => {
-        setError(err.response?.data?.message || 'Failed to delete client')
-        setShowDeleteConfirm(false)
+  // const handleDelete = () => {
+  //   deleteClient(undefined, {
+  //     onSuccess: () => navigate('/dashboard/clients'),
+  //     onError: (err: any) => {
+  //       setError(err.response?.data?.message || 'Failed to delete client')
+  //       setShowDeleteConfirm(false)
+  //     },
+  //   })
+  // }
+
+  // const handleSuspend = () => {
+  //   suspendClient(undefined, {
+  //     onError: (err: any) => setError(err.response?.data?.message || 'Failed to suspend client'),
+  //   })
+  // }
+
+  // const handleRestore = () => {
+  //   restoreClient(undefined, {
+  //     onError: (err: any) => setError(err.response?.data?.message || 'Failed to restore client'),
+  //   })
+  // }
+
+  const handleAddSubscription = () => {
+    addSubscription(selectedPeriod, {
+      onSuccess: () => {
+        setShowAddSubscription(false)
+        setSubscriptionStep(1)
       },
-    })
-  }
-
-  const handleSuspend = () => {
-    suspendClient(undefined, {
-      onError: (err: any) => setError(err.response?.data?.message || 'Failed to suspend client'),
-    })
-  }
-
-  const handleRestore = () => {
-    restoreClient(undefined, {
-      onError: (err: any) => setError(err.response?.data?.message || 'Failed to restore client'),
+      onError: (err: any) => {
+        setError(err.response?.data?.message || 'Failed to add subscription')
+        setShowAddSubscription(false)
+      },
     })
   }
 
@@ -217,7 +232,16 @@ export default function ClientDetailPage() {
           <ActionsCard
             footer={<p>Created: {new Date(client.createdAt).toLocaleString()}</p>}
           >
-            {client.status === 'active' ? (
+            <button
+              onClick={() => {
+                setShowAddSubscription(true)
+                setSubscriptionStep(1)
+              }}
+              className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold transition-colors"
+            >
+              Add subscription
+            </button>
+            {/* {client.status === 'active' ? (
               <button
                 onClick={handleSuspend}
                 disabled={isSuspending}
@@ -239,7 +263,7 @@ export default function ClientDetailPage() {
               className="w-full px-4 py-2.5 bg-red-600 hover:bg-red-700 text-white rounded-lg font-semibold transition-colors"
             >
               Delete
-            </button>
+            </button> */}
           </ActionsCard>
         }
       >
@@ -251,7 +275,14 @@ export default function ClientDetailPage() {
 
         <DetailSection title="Account Information">
           <div className="space-y-5">
-            <DetailField label="Email">{client.email}</DetailField>
+            <DetailField label="Email">
+              <div className="flex items-center gap-3">
+                <span>{client.email}</span>
+                <Badge variant={(client.subscription || client.stats?.activeSubscription) ? 'premium' : 'default'}>
+                  {(client.subscription || client.stats?.activeSubscription) ? 'Premium' : 'Free'}
+                </Badge>
+              </div>
+            </DetailField>
             <div className="grid grid-cols-2 gap-6">
               <DetailField label="Nickname">{`${client.avatarId?.name} ${client.nicknameId?.name}` || 'N/A'}</DetailField>
               <DetailField label="OAuth Provider">
@@ -349,6 +380,121 @@ export default function ClientDetailPage() {
         </DetailSection>
       </DetailPageLayout>
 
+      {/* Add Subscription Modal */}
+      {showAddSubscription && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl transform transition-all">
+            {subscriptionStep === 1 ? (
+              <>
+                <h3 className="text-2xl font-bold text-gray-900 mb-2">New Subscription</h3>
+                <p className="text-gray-500 mb-8">Select the membership period for this client.</p>
+
+                <div className="space-y-4 mb-8">
+                  <label
+                    className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedPeriod === SubscriptionPeriod.MONTH
+                      ? 'border-blue-600 bg-blue-50/50 shadow-sm'
+                      : 'border-gray-100 hover:border-gray-200 bg-white'
+                      }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPeriod === SubscriptionPeriod.MONTH ? 'border-blue-600' : 'border-gray-300'
+                        }`}>
+                        {selectedPeriod === SubscriptionPeriod.MONTH && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full" />}
+                      </div>
+                      <div>
+                        <p className="font-bold text-gray-900">Monthly Plan</p>
+                        <p className="text-sm text-gray-500">Billed every month</p>
+                      </div>
+                    </div>
+                    <input
+                      type="radio"
+                      className="hidden"
+                      name="period"
+                      value={SubscriptionPeriod.MONTH}
+                      checked={selectedPeriod === SubscriptionPeriod.MONTH}
+                      onChange={() => setSelectedPeriod(SubscriptionPeriod.MONTH)}
+                    />
+                  </label>
+
+                  <label
+                    className={`flex items-center justify-between p-4 rounded-xl border-2 cursor-pointer transition-all ${selectedPeriod === SubscriptionPeriod.YEAR
+                      ? 'border-blue-600 bg-blue-50/50 shadow-sm'
+                      : 'border-gray-100 hover:border-gray-200 bg-white'
+                      }`}
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${selectedPeriod === SubscriptionPeriod.YEAR ? 'border-blue-600' : 'border-gray-300'
+                        }`}>
+                        {selectedPeriod === SubscriptionPeriod.YEAR && <div className="w-2.5 h-2.5 bg-blue-600 rounded-full" />}
+                      </div>
+                      <div>
+                        <p className="font-bold text-gray-900">Annual Plan</p>
+                        <p className="text-sm text-gray-500">Billed every year</p>
+                      </div>
+                    </div>
+                    <input
+                      type="radio"
+                      className="hidden"
+                      name="period"
+                      value={SubscriptionPeriod.YEAR}
+                      checked={selectedPeriod === SubscriptionPeriod.YEAR}
+                      onChange={() => setSelectedPeriod(SubscriptionPeriod.YEAR)}
+                    />
+                  </label>
+                </div>
+
+                <div className="flex gap-3">
+                  <button
+                    onClick={() => setSubscriptionStep(2)}
+                    className="flex-1 px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold transition-all shadow-lg shadow-blue-200"
+                  >
+                    Next Step
+                  </button>
+                  <button
+                    onClick={() => setShowAddSubscription(false)}
+                    className="flex-1 px-6 py-3 border-2 border-gray-100 rounded-xl hover:bg-gray-50 font-bold text-gray-600 transition-all"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center mb-6 mx-auto">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <h3 className="text-2xl font-bold text-center text-gray-900 mb-2">Confirm Subscription</h3>
+                <p className="text-center text-gray-500 mb-8">
+                  You are about to add a <span className="font-bold text-blue-600 capitalize">{selectedPeriod.replace('1', ' ')}</span> subscription to this account.
+                </p>
+                <div className="bg-gray-50 rounded-xl p-4 mb-8 text-sm text-gray-600 text-center">
+                  This will grant access immediately and generate a new invoice.
+                </div>
+
+                <div className="flex flex-col gap-3">
+                  <button
+                    onClick={handleAddSubscription}
+                    disabled={isAddingSubscription}
+                    className="w-full px-6 py-3 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold disabled:opacity-50 transition-all shadow-lg shadow-blue-200"
+                  >
+                    {isAddingSubscription ? 'Processing...' : 'Confirm & Activate'}
+                  </button>
+                  <button
+                    onClick={() => setSubscriptionStep(1)}
+                    disabled={isAddingSubscription}
+                    className="w-full px-6 py-3 border-2 border-gray-100 rounded-xl hover:bg-gray-50 font-bold text-gray-600 transition-all"
+                  >
+                    Back to Selection
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Delete Confirmation Modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -359,7 +505,7 @@ export default function ClientDetailPage() {
             </p>
             <div className="flex gap-3">
               <button
-                onClick={handleDelete}
+                // onClick={handleDelete}
                 disabled={isDeleting}
                 className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 font-medium disabled:opacity-50"
               >

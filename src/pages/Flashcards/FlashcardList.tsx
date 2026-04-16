@@ -4,8 +4,7 @@ import { useFlashcards } from '@/hooks/useFlashcards'
 import { AlertTriangle } from 'lucide-react'
 import { DataTable, Column } from '@/components/DataTable'
 import { Badge } from '@/components/Badge'
-
-import { Flashcard } from '@/api/clientUsers'
+import { Flashcard } from '@/api/flashcards'
 
 export default function FlashcardListPage() {
   const [page, setPage] = useState(1)
@@ -35,12 +34,12 @@ export default function FlashcardListPage() {
         </div>
       )
     },
-    { 
-      header: 'Translation', 
-      cell: (item) => <span className="font-medium text-blue-600">{item.wordTranslation}</span> 
+    {
+      header: 'Translation',
+      cell: (item) => <span className="font-medium text-blue-600">{item.wordTranslation}</span>
     },
-    { 
-      header: 'Meaning', 
+    {
+      header: 'Meaning',
       cell: (item) => (
         <div className="flex flex-col max-w-sm">
           <p className="text-xs text-gray-600 line-clamp-2">{item.meaning}</p>

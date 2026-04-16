@@ -3,9 +3,16 @@ import { ApiResponse } from '@/types'
 
 export interface Flashcard {
   _id: string
-  word: string
   userId: string
-  status: 'in_progress' | 'error' | 'active' | 'deleted' | 'archived' | 'is_existed'
+  word: string
+  wordType: string
+  wordTranslation: string
+  pronunciation: string
+  meaning: string
+  meaningTranslation: string
+  audioUrl?: string
+  status: 'in_progress' | 'error' | 'active' | 'deleted' | 'archived' | 'is_existed' | string
+  isFavorite?: boolean
   isReported: boolean
   createdAt: string
   updatedAt: string

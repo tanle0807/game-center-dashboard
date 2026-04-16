@@ -100,3 +100,15 @@ export function useClientFlashcards(clientId: string, page = 1, limit = 20) {
     enabled: !!clientId,
   })
 }
+
+export function useAddSubscription(clientId: string) {
+  const queryClient = useQueryClient()
+
+  return useMutation({
+    mutationFn: (period: any) => clientUsersApi.addSubscription(clientId, period),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['client-subscriptions', clientId] })
+      queryClient.invalidateQueries({ queryKey: ['client', clientId] })
+    },
+  })
+}

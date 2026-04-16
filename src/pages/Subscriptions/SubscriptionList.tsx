@@ -59,24 +59,31 @@ export default function SubscriptionListPage() {
   const columns: Column<Subscription>[] = [
     {
       header: 'Client',
-      cell: (sub) => (
-        <div className="flex flex-col">
-          <Link
-            to={`/dashboard/clients/${sub.userId?._id}`}
-            className="font-medium text-gray-900 hover:text-blue-600 transition-colors"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {sub.userId?.avatarId?.name} {sub.userId?.nicknameId?.name}
-          </Link>
-          <span className="text-xs text-gray-500">{sub.userId?.email}</span>
-        </div>
-      ),
+      cell: (sub: any) => {
+        const user = sub.userId
+        const userId = typeof user === 'object' ? user?._id : user
+        const nickname = typeof user === 'object' ? `${user?.avatarId?.name || ''} ${user?.nicknameId?.name || ''}` : userId
+        const email = typeof user === 'object' ? user?.email : ''
+
+        return (
+          <div className="flex flex-col">
+            <Link
+              to={`/dashboard/clients/${userId}`}
+              className="font-medium text-gray-900 hover:text-blue-600 transition-colors"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {nickname}
+            </Link>
+            <span className="text-xs text-gray-500">{email}</span>
+          </div>
+        )
+      },
     },
     {
       header: 'Transaction',
       cell: (sub) => (
         <span className="font-mono text-xs text-gray-500">
-          {sub.originalTransactionId}
+          {sub.originalTransactionId || '-'}
         </span>
       ),
     },
@@ -199,7 +206,7 @@ export default function SubscriptionListPage() {
 
       <DataTable
         columns={columns}
-        data={subscriptions}
+        data={subscriptions as any}
         isLoading={isLoading}
         error={error ? 'Failed to load subscriptions' : null}
         page={page}

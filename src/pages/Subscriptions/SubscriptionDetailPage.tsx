@@ -142,23 +142,43 @@ export default function SubscriptionDetailPage() {
 
           {/* Client Info */}
           <DetailSection title="Client Information">
-            <div className="flex items-center gap-4 mb-4">
-              <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg">
-                {subscription.userId?.avatarId?.name?.[0] || 'C'}
-              </div>
-              <div>
-                <div className="font-bold text-gray-900">
-                  {subscription.userId?.avatarId?.name} {subscription.userId?.nicknameId?.name}
+            {(() => {
+              const user = subscription.userId;
+              if (typeof user === 'object' && user !== null) {
+                return (
+                  <>
+                    <div className="flex items-center gap-4 mb-4">
+                      <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center text-blue-600 font-bold text-lg">
+                        {user.avatarId?.name?.[0] || 'C'}
+                      </div>
+                      <div>
+                        <div className="font-bold text-gray-900">
+                          {user.avatarId?.name} {user.nicknameId?.name}
+                        </div>
+                        <div className="text-sm text-gray-500">{user.email}</div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => navigate(`/dashboard/clients/${user._id}`)}
+                      className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
+                    >
+                      View Client Profile →
+                    </button>
+                  </>
+                );
+              }
+              return (
+                <div>
+                  <div className="font-mono text-sm text-gray-600 mb-2">User ID: {user}</div>
+                  <button
+                    onClick={() => navigate(`/dashboard/clients/${user}`)}
+                    className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
+                  >
+                    View Client Profile →
+                  </button>
                 </div>
-                <div className="text-sm text-gray-500">{subscription.userId?.email}</div>
-              </div>
-            </div>
-            <button
-              onClick={() => navigate(`/dashboard/clients/${subscription.userId?._id}`)}
-              className="text-sm text-blue-600 hover:text-blue-800 font-semibold"
-            >
-              View Client Profile →
-            </button>
+              );
+            })()}
           </DetailSection>
         </div>
 

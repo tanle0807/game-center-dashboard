@@ -1,22 +1,35 @@
 import axios from './axios'
 import { ApiResponse } from '@/types'
 
+export enum SubscriptionPeriod {
+  MONTH = '1month',
+  YEAR = '1year',
+}
+
 export interface ClientUser {
   _id: string
   email: string
-  oauthProvider: 'google' | 'apple' | 'preview'
-  status: 'active' | 'deleted' | 'suspended'
+  nickname?: string
+  oauthProvider: 'google' | 'apple' | 'preview' | string
+  oauthProviderId?: string
+  status: 'active' | 'deleted' | 'suspended' | string
   isPreview: boolean
   createdAt: string
+  updatedAt?: string
+  deletedAt?: string | null
   avatarId?: {
     _id: string
     name: string
     url: string
     status: string
+    createdAt?: string
+    updatedAt?: string
   }
   nicknameId?: {
     _id: string
     name: string
+    createdAt?: string
+    updatedAt?: string
   }
 }
 
@@ -25,6 +38,7 @@ export interface ClientUserDetail extends ClientUser {
     totalFlashcards: number
     activeSubscription: boolean
   }
+  subscription?: Subscription | null
 }
 
 export interface ClientSetting {
@@ -45,59 +59,9 @@ export interface ClientSetting {
   updatedAt: string
 }
 
-export interface Subscription {
-  _id: string
-  userId: string
-  planId: {
-    _id: string
-    name: string
-    displayName: string
-    price: number
-    currency: string
-  }
-  status: string
-  provider: string
-  providerRefId?: string
-  currentPeriodStart: string
-  currentPeriodEnd: string
-  appleEnvironment?: string
-  cancelAtPeriodEnd: boolean
-  latestTransactionInfo?: {
-    price: number
-    currency: string
-    type: string
-    environment: string
-  }
-  createdAt: string
-  updatedAt: string
-}
+import { Subscription, Invoice } from './subscriptions'
+import { Flashcard } from './flashcards'
 
-export interface Invoice {
-  _id: string
-  subscriptionId: string
-  amount: number
-  currency: string
-  status: string
-  invoiceUrl: string
-  createdAt: string
-}
-
-export interface Flashcard {
-  _id: string
-  userId: string
-  word: string
-  wordType: string
-  wordTranslation: string
-  pronunciation: string
-  meaning: string
-  meaningTranslation: string
-  audioUrl?: string
-  status: string
-  isFavorite: boolean
-  isReported: boolean
-  createdAt: string
-  updatedAt: string
-}
 
 export const clientUsersApi = {
   list: async (
@@ -113,7 +77,7 @@ export const clientUsersApi = {
       '/dashboard/client-users',
       { params: { page, limit, ...filters } }
     )
-    
+
     const result = response.data.data
     // If the API returns an array directly in the data field
     if (Array.isArray(result)) {
@@ -183,4 +147,13 @@ export const clientUsersApi = {
       total: response.data.total as number
     }
   },
+
+  addSubscription: async (userId: string, period: SubscriptionPeriod) => {
+    const response = await axios.post<ApiResponse<Subscription>>(
+      `/dashboard/client-users/${userId}/subscriptions`,
+      { period }
+    )
+    return response.data.data
+  },
 }
+
