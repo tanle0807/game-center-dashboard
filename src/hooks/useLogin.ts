@@ -12,7 +12,7 @@ export function useLogin() {
     },
     onSuccess: (data) => {
       localStorage.setItem('token', data.access_token)
-      navigate('/dashboard')
+      navigate('/dashboard/statistics')
     },
   })
 
