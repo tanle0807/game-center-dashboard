@@ -2,7 +2,7 @@ import React from 'react'
 import { cn } from '@/lib/utils'
 
 export interface Column<T> {
-  header: string
+  header: string | React.ReactNode
   accessorKey?: keyof T
   cell?: (item: T) => React.ReactNode
   className?: string

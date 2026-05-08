@@ -38,6 +38,16 @@ export function useFlashcardReports(page = 1, limit = 20, isAdminChecked = false
   })
 }
 
+export function useDeleteFlashcards() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (flashcardIds: string[]) => flashcardsApi.deleteBulk(flashcardIds),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['flashcards'] })
+    },
+  })
+}
+
 export function useResolveFlashcardReport(reportId: string) {
   const queryClient = useQueryClient()
 

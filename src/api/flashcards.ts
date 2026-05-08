@@ -97,4 +97,9 @@ export const flashcardsApi = {
     )
     return response.data.data
   },
+
+  deleteBulk: async (flashcardIds: string[]) => {
+    const response = await axios.delete('/dashboard/flashcards', { data: { flashcardIds } })
+    return response.data
+  },
 }
